@@ -5,9 +5,11 @@ import Dashboard from './pages/Dashboard';
 import Inventory from './pages/Inventory';
 import Bot from './pages/Bot';
 import SettingsPage from './pages/Settings';
+import SupportModal from './components/SupportModal';
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [supportOpen, setSupportOpen] = useState(false);
   
   const shopInfo = {
     name: 'Zara Abaya House',
@@ -25,10 +27,11 @@ function App() {
           isOpen={sidebarOpen} 
           toggleSidebar={toggleSidebar} 
           shopInfo={shopInfo}
+          onSupportClick={() => setSupportOpen(true)}
         />
         
         <div className={`flex-1 transition-all duration-300 ${sidebarOpen ? 'md:ml-72' : 'md:ml-24'}`}>
-          <div className="max-w-7xl mx-auto p-4 md:p-8 lg:p-12 mb-20 md:mb-0">
+          <div className="max-w-7xl mx-auto pt-20 pb-24 p-4 md:p-8 lg:p-12 mb-20 md:mb-0 md:pt-8 md:pb-8">
             <Routes>
               <Route path="/" element={<Dashboard shopInfo={shopInfo} />} />
               <Route path="/inventory" element={<Inventory />} />
@@ -38,6 +41,12 @@ function App() {
             </Routes>
           </div>
         </div>
+
+        {/* Global Support Modal */}
+        <SupportModal 
+          isOpen={supportOpen} 
+          onClose={() => setSupportOpen(false)} 
+        />
       </div>
     </Router>
   );

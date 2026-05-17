@@ -8,7 +8,7 @@ import {
   HelpCircle
 } from 'lucide-react';
 
-const Sidebar = ({ isOpen, toggleSidebar, shopInfo }) => {
+const Sidebar = ({ isOpen, toggleSidebar, shopInfo, onSupportClick }) => {
   const navItems = [
     { name: 'Dashboard', icon: LayoutGrid, path: '/' },
     { name: 'Inventory', icon: Shirt, path: '/inventory' },
@@ -64,22 +64,41 @@ const Sidebar = ({ isOpen, toggleSidebar, shopInfo }) => {
 
         {/* Bottom Actions */}
         <div className="p-4 border-t border-slate-100/50 mt-auto">
-          <NavLink
-            to="/support"
-            className={({ isActive }) => `
-              flex items-center justify-between px-3 py-3 rounded-xl text-[15px] font-semibold transition-all
-              ${isActive ? 'bg-[#cbf1f8] text-[#0aa1b8] shadow-sm' : 'text-slate-500 hover:bg-white hover:text-slate-900'}
-            `}
+          <button
+            onClick={onSupportClick}
+            className="flex items-center justify-between w-full px-3 py-3 rounded-xl text-[15px] font-semibold text-slate-500 hover:bg-white hover:text-slate-900 transition-all text-left"
           >
             <div className="flex items-center">
               <HelpCircle size={22} className={`${isOpen ? 'mr-4' : 'mx-auto'}`} />
               {isOpen && <span>Support</span>}
             </div>
-          </NavLink>
+          </button>
         </div>
       </aside>
 
-      <nav className="fixed bottom-0 left-0 right-0 h-16 bg-white/80 backdrop-blur-3xl border-t border-white flex items-center justify-around z-50 md:hidden shadow-[0_-8px_30px_rgba(0,180,216,0.06)]">
+      {/* Mobile Top Navbar */}
+      <nav className="fixed top-0 left-0 right-0 h-16 bg-white/15 backdrop-blur-md border-b border-slate-200/20 flex items-center justify-between px-4 z-50 md:hidden shadow-[0_4px_20px_rgba(0,180,216,0.05)]">
+        <div className="flex items-center gap-0.5">
+          <img 
+            src="/ChatGPT Image May 17, 2026, 12_49_54 PM.png" 
+            alt="Botik Logo" 
+            className="w-12 h-12 object-contain shrink-0 drop-shadow-sm" 
+          />
+          <h1 className="text-2xl font-bold text-[#00b4d8] tracking-wide pt-[1.5px]">
+            Botik
+          </h1>
+        </div>
+
+        <button 
+          onClick={onSupportClick}
+          className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 bg-white/35 active:bg-white/60 backdrop-blur-sm border border-white/30 transition-all active:scale-95 shadow-sm outline-none"
+        >
+          <HelpCircle size={16} className="text-[#00B4D8] shrink-0" />
+          <span>Support</span>
+        </button>
+      </nav>
+
+      <nav className="fixed bottom-0 left-0 right-0 h-16 bg-white/15 backdrop-blur-md border-t border-slate-200/20 flex items-center justify-around z-50 md:hidden shadow-[0_-4px_20px_rgba(0,180,216,0.05)]">
         {navItems.map((item) => (
           <NavLink
             key={item.name}
