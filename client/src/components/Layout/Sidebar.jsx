@@ -4,7 +4,8 @@ import {
   LayoutGrid, 
   Shirt, 
   Package, 
-  Settings 
+  Settings,
+  HelpCircle
 } from 'lucide-react';
 
 const Sidebar = ({ isOpen, toggleSidebar, shopInfo }) => {
@@ -29,8 +30,7 @@ const Sidebar = ({ isOpen, toggleSidebar, shopInfo }) => {
           <img src="/ChatGPT Image May 17, 2026, 12_49_54 PM.png" alt="Botik Logo" className="w-20 h-20 object-contain shrink-0 drop-shadow-sm" />
           {isOpen && (
             <h1 
-              className="-ml-1 text-4xl font-semibold text-[#0cb4ce] tracking-tight relative z-10 pt-[2px]" 
-              style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+              className="-ml-1 text-4xl font-bold text-[#00b4d8] tracking-wide relative z-10 pt-[2px]" 
             >
               Botik
             </h1>
@@ -61,6 +61,22 @@ const Sidebar = ({ isOpen, toggleSidebar, shopInfo }) => {
             </NavLink>
           ))}
         </nav>
+
+        {/* Bottom Actions */}
+        <div className="p-4 border-t border-slate-100/50 mt-auto">
+          <NavLink
+            to="/support"
+            className={({ isActive }) => `
+              flex items-center justify-between px-3 py-3 rounded-xl text-[15px] font-semibold transition-all
+              ${isActive ? 'bg-[#cbf1f8] text-[#0aa1b8] shadow-sm' : 'text-slate-500 hover:bg-white hover:text-slate-900'}
+            `}
+          >
+            <div className="flex items-center">
+              <HelpCircle size={22} className={`${isOpen ? 'mr-4' : 'mx-auto'}`} />
+              {isOpen && <span>Support</span>}
+            </div>
+          </NavLink>
+        </div>
       </aside>
 
       <nav className="fixed bottom-0 left-0 right-0 h-16 bg-white/80 backdrop-blur-3xl border-t border-white flex items-center justify-around z-50 md:hidden shadow-[0_-8px_30px_rgba(0,180,216,0.06)]">
