@@ -56,10 +56,8 @@ const LoginPage = () => {
         'service_0lkjf4c',
         'template_n8289bl',
         {
-          owner_name: reqName,
-          phone: reqPhone,
-          instagram: reqInstagram,
-          message: reqMessage || 'No message provided',
+          name: reqName,
+          message: `WhatsApp: ${reqPhone}\nInstagram: ${reqInstagram}\n\nMessage: ${reqMessage || 'No message provided'}`,
         },
         'o0SZqcR0kVbEHE0AT'
       );
