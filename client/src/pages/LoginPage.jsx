@@ -29,8 +29,21 @@ const LoginPage = () => {
   // Request access form state
   const [reqName, setReqName] = useState('');
   const [reqPhone, setReqPhone] = useState('');
+  const [reqEmail, setReqEmail] = useState('');
   const [reqInstagram, setReqInstagram] = useState('');
   const [reqMessage, setReqMessage] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
+
+  // Indian phone: 10 digits starting with 6-9, optional +91 or 91 prefix
+  const isValidIndianPhone = (val) => {
+    const digits = val.replace(/[\s\-().+]/g, '');
+    if (/^(91|\+91)/.test(digits)) {
+      return /^(91|\+?91)[6-9]\d{9}$/.test(val.replace(/[\s\-()]/g, ''));
+    }
+    return /^[6-9]\d{9}$/.test(digits);
+  };
+
+  const isValidEmail = (val) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
 
   const handleLoginSubmit = (e) => {
     e.preventDefault();
@@ -45,10 +58,18 @@ const LoginPage = () => {
 
   const handleRequestSubmit = async (e) => {
     e.preventDefault();
-    if (!reqName || !reqPhone || !reqInstagram) {
-      setError('Please fill in Name, Phone Number, and Instagram handle.');
+    const errs = {};
+    if (!reqName.trim()) errs.name = 'Name is required.';
+    if (!reqPhone.trim()) errs.phone = 'Phone number is required.';
+    else if (!isValidIndianPhone(reqPhone)) errs.phone = 'Enter a valid Indian number (e.g. 9876543210 or +91 9876543210).';
+    if (!reqEmail.trim()) errs.email = 'Email is required.';
+    else if (!isValidEmail(reqEmail)) errs.email = 'Enter a valid email address.';
+    if (!reqInstagram.trim()) errs.instagram = 'Instagram handle is required.';
+    if (Object.keys(errs).length > 0) {
+      setFieldErrors(errs);
       return;
     }
+    setFieldErrors({});
     setError('');
     setIsSubmitting(true);
     try {
@@ -57,7 +78,7 @@ const LoginPage = () => {
         'template_n8289bl',
         {
           name: reqName,
-          message: `WhatsApp: ${reqPhone}\nInstagram: ${reqInstagram}\n\nMessage: ${reqMessage || 'No message provided'}`,
+          message: `WhatsApp: ${reqPhone}\nEmail: ${reqEmail}\nInstagram: ${reqInstagram}\n\nMessage: ${reqMessage || 'No message provided'}`,
         },
         'o0SZqcR0kVbEHE0AT'
       );
@@ -196,12 +217,13 @@ const LoginPage = () => {
                   type="text"
                   name="Boutique Owner Name"
                   value={reqName}
-                  onChange={(e) => setReqName(e.target.value)}
+                  onChange={(e) => { setReqName(e.target.value); setFieldErrors(p => ({...p, name: ''})); }}
                   placeholder="e.g. Sufiyan Salam"
                   className="w-full pl-11 pr-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100/50 focus:bg-white border border-slate-100 focus:border-[#00b4d8]/40 text-slate-800 text-xs font-semibold transition-all outline-none"
                   required
                 />
               </div>
+              {fieldErrors.name && <p className="mt-1 text-[10px] text-red-500 font-semibold">{fieldErrors.name}</p>}
             </div>
 
             <div>
@@ -214,12 +236,30 @@ const LoginPage = () => {
                   type="tel"
                   name="WhatsApp Phone Number"
                   value={reqPhone}
-                  onChange={(e) => setReqPhone(e.target.value)}
-                  placeholder="e.g. +91 85472 61758"
-                  className="w-full pl-11 pr-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100/50 focus:bg-white border border-slate-100 focus:border-[#00b4d8]/40 text-slate-800 text-xs font-semibold transition-all outline-none"
-                  required
+                  onChange={(e) => { setReqPhone(e.target.value); setFieldErrors(p => ({...p, phone: ''})); }}
+                  placeholder="e.g. 9876543210 or +91 9876543210"
+                  className={`w-full pl-11 pr-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100/50 focus:bg-white border text-slate-800 text-xs font-semibold transition-all outline-none ${fieldErrors.phone ? 'border-red-300 focus:border-red-400' : 'border-slate-100 focus:border-[#00b4d8]/40'}`}
                 />
               </div>
+              {fieldErrors.phone && <p className="mt-1 text-[10px] text-red-500 font-semibold">{fieldErrors.phone}</p>}
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                Email Address
+              </label>
+              <div className="relative">
+                <Mail size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="email"
+                  name="Email"
+                  value={reqEmail}
+                  onChange={(e) => { setReqEmail(e.target.value); setFieldErrors(p => ({...p, email: ''})); }}
+                  placeholder="e.g. shop@gmail.com"
+                  className={`w-full pl-11 pr-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100/50 focus:bg-white border text-slate-800 text-xs font-semibold transition-all outline-none ${fieldErrors.email ? 'border-red-300 focus:border-red-400' : 'border-slate-100 focus:border-[#00b4d8]/40'}`}
+                />
+              </div>
+              {fieldErrors.email && <p className="mt-1 text-[10px] text-red-500 font-semibold">{fieldErrors.email}</p>}
             </div>
 
             <div>
@@ -232,12 +272,12 @@ const LoginPage = () => {
                   type="text"
                   name="Instagram Handle"
                   value={reqInstagram}
-                  onChange={(e) => setReqInstagram(e.target.value)}
-                  placeholder="e.g. @sufiyan_salaam"
-                  className="w-full pl-11 pr-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100/50 focus:bg-white border border-slate-100 focus:border-[#00b4d8]/40 text-slate-800 text-xs font-semibold transition-all outline-none"
-                  required
+                  onChange={(e) => { setReqInstagram(e.target.value); setFieldErrors(p => ({...p, instagram: ''})); }}
+                  placeholder="e.g. @myboutique"
+                  className={`w-full pl-11 pr-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100/50 focus:bg-white border text-slate-800 text-xs font-semibold transition-all outline-none ${fieldErrors.instagram ? 'border-red-300 focus:border-red-400' : 'border-slate-100 focus:border-[#00b4d8]/40'}`}
                 />
               </div>
+              {fieldErrors.instagram && <p className="mt-1 text-[10px] text-red-500 font-semibold">{fieldErrors.instagram}</p>}
             </div>
 
             <div>
