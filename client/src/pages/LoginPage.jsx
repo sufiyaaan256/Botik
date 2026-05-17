@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import emailjs from '@emailjs/browser';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -23,16 +24,7 @@ const LoginPage = () => {
 
   // Mode state: 'login' or 'request' or 'success'
   const [mode, setMode] = useState('login');
-
-  // Show success screen if FormSubmit redirected back with ?submitted=1
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('submitted') === '1') {
-      setMode('success');
-      // Clean URL without reloading
-      window.history.replaceState({}, '', '/login');
-    }
-  }, []);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Request access form state
   const [reqName, setReqName] = useState('');
@@ -51,7 +43,33 @@ const LoginPage = () => {
     navigate('/dashboard');
   };
 
-
+  const handleRequestSubmit = async (e) => {
+    e.preventDefault();
+    if (!reqName || !reqPhone || !reqInstagram) {
+      setError('Please fill in Name, Phone Number, and Instagram handle.');
+      return;
+    }
+    setError('');
+    setIsSubmitting(true);
+    try {
+      await emailjs.send(
+        'service_0lkjf4c',
+        'template_n8289bl',
+        {
+          owner_name: reqName,
+          phone: reqPhone,
+          instagram: reqInstagram,
+          message: reqMessage || 'No message provided',
+        },
+        'o0SZqcR0kVbEHE0AT'
+      );
+      setMode('success');
+    } catch (err) {
+      setError('Failed to send. Please try again or contact us directly on WhatsApp.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#dcf6fa] via-[#f2fdfd] to-[#dcf6fa] flex items-center justify-center p-4 relative overflow-hidden font-sans">
@@ -164,15 +182,7 @@ const LoginPage = () => {
 
         {/* --- REQUEST ACCESS MODE --- */}
         {mode === 'request' && (
-          <form 
-            action="https://formsubmit.co/sufiyansalam2006@gmail.com" 
-            method="POST"
-            className="space-y-4"
-          >
-            {/* FormSubmit Configuration Fields */}
-            <input type="hidden" name="_subject" value={`🆕 Botik Access Request from ${reqName || 'New Owner'}`} />
-            <input type="hidden" name="_captcha" value="false" />
-            <input type="hidden" name="_next" value="https://botik-shop.vercel.app/login?submitted=1" />
+          <form onSubmit={handleRequestSubmit} className="space-y-4" noValidate>
 
             <p className="text-xs text-slate-500 font-semibold text-center mb-2 leading-relaxed">
               Fill in your details, and we'll reach out to set up your boutique account instantly!
@@ -250,10 +260,11 @@ const LoginPage = () => {
 
             <button
               type="submit"
-              className="w-full py-3.5 rounded-xl bg-[#00b4d8] text-white font-bold text-xs hover:bg-[#0096b0] shadow-sm active:scale-[0.98] transition-all flex items-center justify-center gap-2 mt-4 border-none"
+              disabled={isSubmitting}
+              className={`w-full py-3.5 rounded-xl bg-[#00b4d8] text-white font-bold text-xs shadow-sm active:scale-[0.98] transition-all flex items-center justify-center gap-2 mt-4 border-none ${isSubmitting ? 'opacity-70 cursor-not-allowed' : 'hover:bg-[#0096b0]'}`}
             >
-              <span>Submit Access Request</span>
-              <ArrowRight size={14} />
+              <span>{isSubmitting ? 'Sending...' : 'Submit Access Request'}</span>
+              {!isSubmitting && <ArrowRight size={14} />}
             </button>
 
             <div className="text-center pt-2">
