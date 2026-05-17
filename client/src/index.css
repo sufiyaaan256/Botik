@@ -116,3 +116,22 @@ h1, h2, h3, .font-heading {
 .reveal-delay-3 { transition-delay: 300ms; }
 .reveal-delay-4 { transition-delay: 400ms; }
 
+/* Premium iOS Phone Scrollbar */
+.phone-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.phone-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.phone-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(0, 180, 216, 0.25); /* Elegant semi-transparent brand cyan */
+  border-radius: 9999px;
+}
+
+.phone-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 180, 216, 0.45);
+}
+
+

@@ -67,11 +67,10 @@ const LandingPage = () => {
       </div>
 
       {/* Navigation Header */}
-      <header className={`fixed top-0 left-0 right-0 z-50 backdrop-blur-xl border-b transition-all duration-300 ${
-        isDarkHeader 
-          ? 'bg-[#0f172a]/60 border-slate-800 shadow-[0_2px_20px_rgba(0,0,0,0.15)]' 
+      <header className={`fixed top-0 left-0 right-0 z-50 backdrop-blur-xl border-b transition-all duration-300 ${isDarkHeader
+          ? 'bg-[#0f172a]/60 border-slate-800 shadow-[0_2px_20px_rgba(0,0,0,0.15)]'
           : 'bg-[#f0fcfd]/40 border-white/30 shadow-[0_2px_20px_rgba(0,180,216,0.02)]'
-      }`}>
+        }`}>
         <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
           <a href="#top" className="flex items-center gap-1.5 -ml-2 active:scale-95 transition-transform">
             <img
@@ -79,15 +78,13 @@ const LandingPage = () => {
               alt="botik icon"
               className="w-12 h-12 md:w-14 md:h-14 object-contain shrink-0 drop-shadow-sm"
             />
-            <span className={`text-3xl font-extrabold tracking-wide font-heading pt-[1px] transition-colors duration-300 ${
-              isDarkHeader ? 'text-[#00e5ff]' : 'text-[#00b4d8]'
-            }`}>Botik</span>
+            <span className={`text-3xl font-extrabold tracking-wide font-heading pt-[1px] transition-colors duration-300 ${isDarkHeader ? 'text-[#00e5ff]' : 'text-[#00b4d8]'
+              }`}>Botik</span>
           </a>
 
           {/* Navigation Links in Center */}
-          <nav className={`hidden md:flex items-center gap-8 text-[13px] font-bold transition-colors duration-300 ${
-            isDarkHeader ? 'text-slate-300' : 'text-slate-500'
-          }`}>
+          <nav className={`hidden md:flex items-center gap-8 text-[13px] font-bold transition-colors duration-300 ${isDarkHeader ? 'text-slate-300' : 'text-slate-500'
+            }`}>
             <a href="#why-botik" className={`transition-colors duration-300 ${isDarkHeader ? 'hover:text-[#00e5ff]' : 'hover:text-[#00b4d8]'}`}>
               Why Botik?
             </a>
@@ -107,11 +104,10 @@ const LandingPage = () => {
 
           <Link
             to="/login"
-            className={`px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm active:scale-95 transition-all duration-300 ${
-              isDarkHeader 
-                ? 'text-white bg-white/10 border border-white/20 hover:bg-white hover:text-[#0f172a]' 
+            className={`px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm active:scale-95 transition-all duration-300 ${isDarkHeader
+                ? 'text-white bg-white/10 border border-white/20 hover:bg-white hover:text-[#0f172a]'
                 : 'text-slate-700 bg-white/70 backdrop-blur-sm border border-white/40 hover:border-slate-200 hover:bg-white'
-            }`}
+              }`}
           >
             Login
           </Link>
@@ -140,7 +136,7 @@ const LandingPage = () => {
             <svg className="w-4 h-4 fill-current animate-bounce" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
               <path d="M12.012 2c-5.506 0-9.989 4.478-9.99 9.984a9.96 9.96 0 0 0 1.333 4.966L2 22l5.222-1.37a9.953 9.953 0 0 0 4.79 1.222h.004c5.505 0 9.989-4.478 9.99-9.984 0-2.669-1.037-5.176-2.922-7.062A9.92 9.92 0 0 0 12.012 2zm5.727 14.126c-.25.707-1.467 1.3-2.018 1.386-.48.074-.98.113-2.906-.684-2.463-1.02-4.04-3.528-4.163-3.693-.123-.165-1.002-1.334-1.002-2.544 0-1.21.631-1.807.856-2.054.225-.246.494-.308.658-.308.165 0 .33.003.473.01.15.007.35-.056.548.423.2.492.684 1.667.744 1.787.06.12.1.26.02.42-.08.16-.12.26-.24.4-.12.14-.25.31-.36.42-.12.12-.24.25-.1.5.14.24.62.99 1.327 1.62.91.81 1.674 1.06 1.91 1.18.237.12.373.1.513-.06.14-.16.6-.702.76-.94.16-.24.32-.2.54-.12.227.08 1.442.68 1.69.8.247.12.412.18.473.284.06.104.06.604-.19 1.312z" />
             </svg>
-            <span>Active WhatsApp Assistant for Boutiques in Kerala</span>
+            <span>Active WhatsApp Assistant for Boutiques in India</span>
           </div>
 
           <h1 className="text-3xl md:text-[54px] font-extrabold text-[#0f2942] tracking-tight leading-[1.1] mb-6 max-w-4xl font-heading reveal reveal-delay-2">
@@ -236,7 +232,7 @@ const LandingPage = () => {
               </div>
 
               {/* Chat area */}
-              <div className="flex-1 p-3 pt-3.5 space-y-3 overflow-y-auto text-[10.5px] font-semibold leading-relaxed relative">
+              <div className="flex-1 p-3 pt-3.5 space-y-3 overflow-y-auto phone-scrollbar text-[10.5px] font-semibold leading-relaxed relative">
 
                 {/* Background watermarked subtle logo */}
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.03]">
@@ -306,7 +302,7 @@ const LandingPage = () => {
       <section id="why-botik" className="bg-[#f8fafc] py-16 md:py-24 border-y border-slate-100 relative z-10 overflow-hidden">
         {/* Boutique Cool Ice-Blue Dotted Pattern Grid Overlay */}
         <div className="absolute inset-0 bg-[radial-gradient(#c2ecf0_1.2px,transparent_1.2px)] [background-size:24px_24px] opacity-40"></div>
-        
+
         {/* Soft elegant cool ambient glowing blobs */}
         <div className="absolute -top-24 -left-20 w-96 h-96 bg-[#00b4d8]/4 rounded-full blur-[90px] pointer-events-none"></div>
         <div className="absolute -bottom-24 -right-20 w-96 h-96 bg-[#00e5ff]/4 rounded-full blur-[100px] pointer-events-none"></div>
@@ -325,7 +321,7 @@ const LandingPage = () => {
             <div className="bg-white/50 backdrop-blur-xl border border-white/80 rounded-[28px] p-8 shadow-[0_8px_32px_0_rgba(0,180,216,0.02)] transition-all hover:bg-white hover:border-[#a7e8f0] hover:shadow-[0_20px_50px_rgba(0,180,216,0.08)] hover:-translate-y-1 duration-300 relative group overflow-hidden reveal reveal-delay-1">
               {/* Subtle top indicator bar */}
               <div className="absolute top-0 inset-x-0 h-1 bg-red-400 opacity-60"></div>
-              
+
               {/* Micro-badge */}
               <span className="absolute top-4 right-6 text-[9px] font-bold tracking-wider text-red-500 bg-red-50 px-2 py-0.5 rounded-full border border-red-100/30">
                 CUSTOMER PAIN
@@ -344,7 +340,7 @@ const LandingPage = () => {
             <div className="bg-white/50 backdrop-blur-xl border border-white/80 rounded-[28px] p-8 shadow-[0_8px_32px_0_rgba(0,180,216,0.02)] transition-all hover:bg-white hover:border-[#a7e8f0] hover:shadow-[0_20px_50px_rgba(0,180,216,0.08)] hover:-translate-y-1 duration-300 relative group overflow-hidden reveal reveal-delay-2">
               {/* Subtle top indicator bar */}
               <div className="absolute top-0 inset-x-0 h-1 bg-indigo-400 opacity-60"></div>
-              
+
               {/* Micro-badge */}
               <span className="absolute top-4 right-6 text-[9px] font-bold tracking-wider text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-100/30">
                 LOST REVENUE
@@ -363,7 +359,7 @@ const LandingPage = () => {
             <div className="bg-white/50 backdrop-blur-xl border border-white/80 rounded-[28px] p-8 shadow-[0_8px_32px_0_rgba(0,180,216,0.02)] transition-all hover:bg-white hover:border-[#a7e8f0] hover:shadow-[0_20px_50px_rgba(0,180,216,0.08)] hover:-translate-y-1 duration-300 relative group overflow-hidden reveal reveal-delay-3">
               {/* Subtle top indicator bar */}
               <div className="absolute top-0 inset-x-0 h-1 bg-[#00b4d8] opacity-60"></div>
-              
+
               {/* Micro-badge */}
               <span className="absolute top-4 right-6 text-[9px] font-bold tracking-wider text-[#008ba3] bg-[#d0f3f7] px-2 py-0.5 rounded-full border border-[#a7e8f0]/30">
                 FESTIVE BURNOUT
@@ -439,7 +435,7 @@ const LandingPage = () => {
       <section id="features" className="bg-[#0f172a] py-16 md:py-24 border-y border-slate-800 relative z-10 overflow-hidden">
         {/* Boutique Subtle Dark Pattern Grid Overlay */}
         <div className="absolute inset-0 bg-[radial-gradient(#1e293b_1.2px,transparent_1.2px)] [background-size:24px_24px] opacity-70"></div>
-        
+
         {/* Soft elegant radial glowing mesh blobs */}
         <div className="absolute -top-24 -right-20 w-96 h-96 bg-[#00b4d8]/10 rounded-full blur-[100px] pointer-events-none"></div>
         <div className="absolute -bottom-24 -left-20 w-96 h-96 bg-[#00e5ff]/5 rounded-full blur-[120px] pointer-events-none"></div>
