@@ -42,43 +42,8 @@ const LoginPage = () => {
     navigate('/dashboard');
   };
 
-  const handleRequestSubmit = async (e) => {
-    e.preventDefault();
-    if (!reqName || !reqPhone || !reqInstagram) {
-      setError('Please fill in Name, Phone Number, and Instagram handle.');
-      return;
-    }
-    setError('');
-    setIsSubmitting(true);
-
-    try {
-      const response = await fetch('https://formsubmit.co/ajax/sufiyansalam2006@gmail.com', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify({
-          'Boutique Owner Name': reqName,
-          'WhatsApp Phone Number': reqPhone,
-          'Instagram Handle': reqInstagram,
-          'Message / Store Notes': reqMessage || 'No message provided',
-          '_subject': `🆕 Botik Access Request from ${reqName}`,
-          '_honey': '', // Honey Pot field to block bots
-        })
-      });
-
-      const data = await response.json();
-      if (response.ok || data.success === 'true') {
-        setMode('success');
-      } else {
-        setError('Submission failed. Please try again or email us directly.');
-      }
-    } catch (err) {
-      setError('Connection error. Please check your internet and try again.');
-    } finally {
-      setIsSubmitting(false);
-    }
+  const handleRequestSubmit = () => {
+    setMode('success');
   };
 
   return (
@@ -192,7 +157,17 @@ const LoginPage = () => {
 
         {/* --- REQUEST ACCESS MODE --- */}
         {mode === 'request' && (
-          <form onSubmit={handleRequestSubmit} className="space-y-4">
+          <form 
+            action="https://formsubmit.co/sufiyansalam2006@gmail.com" 
+            method="POST" 
+            target="_blank" 
+            onSubmit={handleRequestSubmit} 
+            className="space-y-4"
+          >
+            {/* FormSubmit Configuration Fields */}
+            <input type="hidden" name="_subject" value={`🆕 Botik Access Request from ${reqName || 'New Owner'}`} />
+            <input type="hidden" name="_captcha" value="false" />
+
             <p className="text-xs text-slate-500 font-semibold text-center mb-2 leading-relaxed">
               Fill in your details, and we'll reach out to set up your boutique account instantly!
             </p>
@@ -205,6 +180,7 @@ const LoginPage = () => {
                 <User size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
+                  name="Boutique Owner Name"
                   value={reqName}
                   onChange={(e) => setReqName(e.target.value)}
                   placeholder="e.g. Sufiyan Salam"
@@ -222,6 +198,7 @@ const LoginPage = () => {
                 <Phone size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   type="tel"
+                  name="WhatsApp Phone Number"
                   value={reqPhone}
                   onChange={(e) => setReqPhone(e.target.value)}
                   placeholder="e.g. +91 85472 61758"
@@ -239,6 +216,7 @@ const LoginPage = () => {
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
                 <input
                   type="text"
+                  name="Instagram Handle"
                   value={reqInstagram}
                   onChange={(e) => setReqInstagram(e.target.value)}
                   placeholder="e.g. @sufiyan_salaam"
@@ -255,6 +233,7 @@ const LoginPage = () => {
               <div className="relative">
                 <MessageSquare size={16} className="absolute left-4 top-3 text-slate-400" />
                 <textarea
+                  name="Message / Store Notes"
                   value={reqMessage}
                   onChange={(e) => setReqMessage(e.target.value)}
                   placeholder="Describe your boutique or ask any questions..."
@@ -265,12 +244,10 @@ const LoginPage = () => {
 
             <button
               type="submit"
-              disabled={isSubmitting}
-              className={`w-full py-3.5 rounded-xl bg-[#00b4d8] text-white font-bold text-xs hover:bg-[#0096b0] shadow-sm active:scale-[0.98] transition-all flex items-center justify-center gap-2 mt-4 border-none ${isSubmitting ? 'opacity-70 cursor-not-allowed' : ''
-                }`}
+              className="w-full py-3.5 rounded-xl bg-[#00b4d8] text-white font-bold text-xs hover:bg-[#0096b0] shadow-sm active:scale-[0.98] transition-all flex items-center justify-center gap-2 mt-4 border-none"
             >
-              <span>{isSubmitting ? 'Submitting Request...' : 'Submit Access Request'}</span>
-              {!isSubmitting && <ArrowRight size={14} />}
+              <span>Submit Access Request</span>
+              <ArrowRight size={14} />
             </button>
 
             <div className="text-center pt-2">
