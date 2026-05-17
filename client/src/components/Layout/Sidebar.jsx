@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, Link } from 'react-router-dom';
 import { 
   LayoutGrid, 
   Shirt, 
@@ -10,10 +10,10 @@ import {
 
 const Sidebar = ({ isOpen, toggleSidebar, shopInfo, onSupportClick }) => {
   const navItems = [
-    { name: 'Dashboard', icon: LayoutGrid, path: '/' },
-    { name: 'Inventory', icon: Shirt, path: '/inventory' },
-    { name: 'Orders', icon: Package, path: '/orders', disabled: true, tag: 'soon' },
-    { name: 'Settings', icon: Settings, path: '/settings' },
+    { name: 'Dashboard', icon: LayoutGrid, path: '/dashboard' },
+    { name: 'Inventory', icon: Shirt, path: '/dashboard/inventory' },
+    { name: 'Orders', icon: Package, path: '/dashboard/orders', disabled: true, tag: 'soon' },
+    { name: 'Settings', icon: Settings, path: '/dashboard/settings' },
   ];
 
   if (!shopInfo) return null;
@@ -26,7 +26,10 @@ const Sidebar = ({ isOpen, toggleSidebar, shopInfo, onSupportClick }) => {
         hidden md:flex flex-col border-r border-white shadow-[8px_0_30px_rgba(0,180,216,0.06)]
       `}>
         {/* Logo */}
-        <div className="h-24 flex items-center px-4 mt-2">
+        <Link 
+          to="/" 
+          className="h-24 flex items-center px-4 mt-2 hover:opacity-90 active:scale-95 transition-all"
+        >
           <img src="/ChatGPT Image May 17, 2026, 12_49_54 PM.png" alt="Botik Logo" className="w-20 h-20 object-contain shrink-0 drop-shadow-sm" />
           {isOpen && (
             <h1 
@@ -35,7 +38,7 @@ const Sidebar = ({ isOpen, toggleSidebar, shopInfo, onSupportClick }) => {
               Botik
             </h1>
           )}
-        </div>
+        </Link>
 
         {/* Nav */}
         <nav className="flex-1 px-4 py-6 space-y-2">
@@ -43,6 +46,7 @@ const Sidebar = ({ isOpen, toggleSidebar, shopInfo, onSupportClick }) => {
             <NavLink
               key={item.name}
               to={item.disabled ? '#' : item.path}
+              end={item.path === '/dashboard'}
               className={({ isActive }) => `
                 flex items-center justify-between px-3 py-3 rounded-xl text-[15px] font-semibold transition-all
                 ${item.disabled ? 'opacity-50 cursor-not-allowed' : ''}
@@ -76,9 +80,8 @@ const Sidebar = ({ isOpen, toggleSidebar, shopInfo, onSupportClick }) => {
         </div>
       </aside>
 
-      {/* Mobile Top Navbar */}
       <nav className="fixed top-0 left-0 right-0 h-16 bg-white/15 backdrop-blur-md border-b border-slate-200/20 flex items-center justify-between px-4 z-50 md:hidden shadow-[0_4px_20px_rgba(0,180,216,0.05)]">
-        <div className="flex items-center gap-0.5">
+        <Link to="/" className="flex items-center gap-0.5 hover:opacity-90 active:scale-95 transition-all">
           <img 
             src="/ChatGPT Image May 17, 2026, 12_49_54 PM.png" 
             alt="Botik Logo" 
@@ -87,7 +90,7 @@ const Sidebar = ({ isOpen, toggleSidebar, shopInfo, onSupportClick }) => {
           <h1 className="text-2xl font-bold text-[#00b4d8] tracking-wide pt-[1.5px]">
             Botik
           </h1>
-        </div>
+        </Link>
 
         <button 
           onClick={onSupportClick}
@@ -103,6 +106,7 @@ const Sidebar = ({ isOpen, toggleSidebar, shopInfo, onSupportClick }) => {
           <NavLink
             key={item.name}
             to={item.disabled ? '#' : item.path}
+            end={item.path === '/dashboard'}
             className={({ isActive }) => `
               flex flex-col items-center justify-center p-1
               ${item.disabled ? 'opacity-30' : ''}
