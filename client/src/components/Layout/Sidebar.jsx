@@ -20,16 +20,17 @@ const Sidebar = ({ isOpen, toggleSidebar, shopInfo }) => {
   return (
     <>
       <aside className={`
-        fixed top-0 left-0 h-full bg-white/50 backdrop-blur-2xl z-50 transition-all
+        fixed top-0 left-0 h-full bg-white/80 backdrop-blur-3xl z-50 transition-all
         ${isOpen ? 'w-64' : 'w-20'} 
-        hidden md:flex flex-col border-r border-white/50 shadow-[4px_0_24px_-12px_rgba(0,180,216,0.15)]
+        hidden md:flex flex-col border-r border-white shadow-[8px_0_30px_rgba(0,180,216,0.06)]
       `}>
         {/* Logo */}
         <div className="h-24 flex items-center px-4 mt-2">
           <img src="/ChatGPT Image May 17, 2026, 12_49_54 PM.png" alt="Botik Logo" className="w-20 h-20 object-contain shrink-0 drop-shadow-sm" />
           {isOpen && (
             <h1 
-              className="-ml-1 text-4xl font-normal text-[#00c9e8] tracking-wide relative z-10 pt-[2px]" 
+              className="-ml-1 text-4xl font-semibold text-[#0cb4ce] tracking-tight relative z-10 pt-[2px]" 
+              style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
             >
               Botik
             </h1>
@@ -45,7 +46,7 @@ const Sidebar = ({ isOpen, toggleSidebar, shopInfo }) => {
               className={({ isActive }) => `
                 flex items-center justify-between px-3 py-3 rounded-xl text-[15px] font-semibold transition-all
                 ${item.disabled ? 'opacity-50 cursor-not-allowed' : ''}
-                ${isActive && !item.disabled ? 'bg-[#eaf8fa] text-[#0cb4ce]' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'}
+                ${isActive && !item.disabled ? 'bg-[#cbf1f8] text-[#0aa1b8] shadow-sm' : 'text-slate-500 hover:bg-white hover:text-slate-900'}
               `}
             >
               <div className="flex items-center">
@@ -62,8 +63,7 @@ const Sidebar = ({ isOpen, toggleSidebar, shopInfo }) => {
         </nav>
       </aside>
 
-      {/* Mobile Nav */}
-      <nav className="fixed bottom-0 left-0 right-0 h-16 bg-white/50 backdrop-blur-2xl border-t border-white/50 flex items-center justify-around z-50 md:hidden shadow-[0_-4px_24px_rgba(0,180,216,0.1)]">
+      <nav className="fixed bottom-0 left-0 right-0 h-16 bg-white/80 backdrop-blur-3xl border-t border-white flex items-center justify-around z-50 md:hidden shadow-[0_-8px_30px_rgba(0,180,216,0.06)]">
         {navItems.map((item) => (
           <NavLink
             key={item.name}
@@ -71,7 +71,7 @@ const Sidebar = ({ isOpen, toggleSidebar, shopInfo }) => {
             className={({ isActive }) => `
               flex flex-col items-center justify-center p-1
               ${item.disabled ? 'opacity-30' : ''}
-              ${isActive && !item.disabled ? 'text-[#0cb4ce]' : 'text-slate-400'}
+              ${isActive && !item.disabled ? 'text-[#0aa1b8]' : 'text-slate-400'}
             `}
           >
             <item.icon size={20} />

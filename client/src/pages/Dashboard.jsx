@@ -49,7 +49,7 @@ const Dashboard = ({ shopInfo }) => {
       {/* Stats Row */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         {/* Card 1 */}
-        <div className="bg-white/60 backdrop-blur-xl p-6 rounded-3xl border border-white/50 shadow-[0_4px_24px_-8px_rgba(0,180,216,0.15)]">
+        <div className="bg-white/80 backdrop-blur-2xl p-6 rounded-3xl border-2 border-white shadow-[0_8px_30px_rgba(0,180,216,0.08)]">
           <div className="flex items-center gap-3 mb-6">
             <Shirt size={20} className="text-slate-400" />
             <p className="text-sm font-semibold text-slate-500 leading-tight">Total items</p>
@@ -61,7 +61,7 @@ const Dashboard = ({ shopInfo }) => {
         </div>
 
         {/* Card 2 */}
-        <div className="bg-white/60 backdrop-blur-xl p-6 rounded-3xl border border-white/50 shadow-[0_4px_24px_-8px_rgba(0,180,216,0.15)]">
+        <div className="bg-white/80 backdrop-blur-2xl p-6 rounded-3xl border-2 border-white shadow-[0_8px_30px_rgba(0,180,216,0.08)]">
           <div className="flex items-center gap-3 mb-6">
             <CheckCircle2 size={20} className="text-slate-400" />
             <p className="text-sm font-semibold text-slate-500 leading-tight">In stock</p>
@@ -73,7 +73,7 @@ const Dashboard = ({ shopInfo }) => {
         </div>
 
         {/* Card 3 */}
-        <div className="bg-white/60 backdrop-blur-xl p-6 rounded-3xl border border-white/50 shadow-[0_4px_24px_-8px_rgba(0,180,216,0.15)]">
+        <div className="bg-white/80 backdrop-blur-2xl p-6 rounded-3xl border-2 border-white shadow-[0_8px_30px_rgba(0,180,216,0.08)]">
           <div className="flex items-center gap-3 mb-6">
             <AlertTriangle size={20} className="text-slate-400" />
             <p className="text-sm font-semibold text-slate-500 leading-tight">Low stock</p>
@@ -85,7 +85,7 @@ const Dashboard = ({ shopInfo }) => {
         </div>
 
         {/* Card 4 */}
-        <div className="bg-white/60 backdrop-blur-xl p-6 rounded-3xl border border-white/50 shadow-[0_4px_24px_-8px_rgba(0,180,216,0.15)]">
+        <div className="bg-white/80 backdrop-blur-2xl p-6 rounded-3xl border-2 border-white shadow-[0_8px_30px_rgba(0,180,216,0.08)]">
           <div className="flex items-center gap-3 mb-6">
             <XCircle size={20} className="text-slate-400" />
             <p className="text-sm font-semibold text-slate-500 leading-tight">Sold out</p>
@@ -100,7 +100,7 @@ const Dashboard = ({ shopInfo }) => {
       {/* Middle Row */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* Bot Status */}
-        <div className="lg:col-span-2 bg-white/60 backdrop-blur-xl p-8 rounded-3xl border border-white/50 shadow-[0_4px_24px_-8px_rgba(0,180,216,0.15)] flex flex-col justify-between">
+        <div className="lg:col-span-2 bg-white/80 backdrop-blur-2xl p-8 rounded-3xl border-2 border-white shadow-[0_8px_30px_rgba(0,180,216,0.08)] flex flex-col justify-between">
           <div className="flex items-start justify-between mb-10">
             <div>
               <div className="flex items-center gap-2 mb-4 text-[#0cb4ce]">
@@ -116,24 +116,24 @@ const Dashboard = ({ shopInfo }) => {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-6 pt-4 border-t border-slate-100/50">
             <div>
-              <p className="text-2xl font-bold text-slate-800 mb-1">34</p>
-              <p className="text-xs font-medium text-slate-400 leading-tight">Queries today</p>
+              <p className="text-3xl font-bold text-slate-800 mb-2">34</p>
+              <p className="text-[13px] font-medium text-slate-400 leading-tight">Queries today</p>
             </div>
             <div>
-              <p className="text-2xl font-bold text-slate-800 mb-1">91%</p>
-              <p className="text-xs font-medium text-slate-400 leading-tight">Resolved by bot</p>
+              <p className="text-3xl font-bold text-slate-800 mb-2">91%</p>
+              <p className="text-[13px] font-medium text-slate-400 leading-tight">Resolved by bot</p>
             </div>
             <div>
-              <p className="text-2xl font-bold text-slate-800 mb-1">~2s</p>
-              <p className="text-xs font-medium text-slate-400 leading-tight">Avg reply time</p>
+              <p className="text-3xl font-bold text-slate-800 mb-2">~2s</p>
+              <p className="text-[13px] font-medium text-slate-400 leading-tight">Avg reply time</p>
             </div>
           </div>
         </div>
 
         {/* Low Stock Alerts */}
-        <div className="lg:col-span-3 bg-white/60 backdrop-blur-xl p-8 rounded-3xl border border-white/50 shadow-[0_4px_24px_-8px_rgba(0,180,216,0.15)]">
+        <div className="lg:col-span-3 bg-white/80 backdrop-blur-2xl p-8 rounded-3xl border-2 border-white shadow-[0_8px_30px_rgba(0,180,216,0.08)]">
           <div className="flex items-center gap-2 mb-6 text-[#0cb4ce]">
             <AlertCircle size={20} />
             <h3 className="text-base font-bold text-slate-800">Low stock alerts</h3>
@@ -159,7 +159,7 @@ const Dashboard = ({ shopInfo }) => {
       </div>
 
       {/* Bottom Row */}
-      <div className="bg-white/60 backdrop-blur-xl p-8 rounded-3xl border border-white/50 shadow-[0_4px_24px_-8px_rgba(0,180,216,0.15)]">
+      <div className="bg-white/80 backdrop-blur-2xl p-8 rounded-3xl border-2 border-white shadow-[0_8px_30px_rgba(0,180,216,0.08)]">
         <div className="flex items-center gap-2 mb-8 text-[#0cb4ce]">
           <Activity size={20} />
           <h3 className="text-base font-bold text-slate-800">Recent activity</h3>
