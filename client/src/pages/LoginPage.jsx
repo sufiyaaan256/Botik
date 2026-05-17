@@ -1,25 +1,28 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { 
-  ArrowLeft, 
-  ArrowRight, 
-  Mail, 
-  Lock, 
-  User, 
-  Phone, 
-  MessageSquare, 
+import {
+  ArrowLeft,
+  ArrowRight,
+  Mail,
+  Lock,
+  User,
+  Phone,
+  MessageSquare,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 
 const LoginPage = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
 
   // Mode state: 'login' or 'request' or 'success'
-  const [mode, setMode] = useState('login'); 
+  const [mode, setMode] = useState('login');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Request access form state
@@ -85,8 +88,8 @@ const LoginPage = () => {
       <div className="fixed bottom-[-20%] right-[-10%] w-[60%] h-[60%] bg-[#00e5ff]/10 blur-[130px] rounded-full pointer-events-none"></div>
 
       {/* Back to Home Link */}
-      <Link 
-        to="/" 
+      <Link
+        to="/"
         className="absolute top-6 left-6 flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-slate-800 transition-all bg-white/40 hover:bg-white/80 border border-white/50 px-4 py-2.5 rounded-full shadow-sm z-20"
       >
         <ArrowLeft size={14} className="text-[#00b4d8]" />
@@ -95,13 +98,13 @@ const LoginPage = () => {
 
       {/* Card container */}
       <div className="w-full max-w-[400px] bg-white border-[0.5px] border-slate-200/60 rounded-3xl shadow-[0_16px_50px_rgba(0,180,216,0.15)] overflow-hidden relative z-10 flex flex-col p-6 md:p-8">
-        
+
         <div className="flex flex-col items-center mb-6">
           <Link to="/" className="flex flex-col items-center group active:scale-95 transition-transform">
-            <img 
-              src="/ChatGPT Image May 17, 2026, 12_49_54 PM.png" 
-              alt="botik icon" 
-              className="w-16 h-16 object-contain drop-shadow-sm mb-1 group-hover:scale-105 transition-transform" 
+            <img
+              src="/ChatGPT Image May 17, 2026, 12_49_54 PM.png"
+              alt="botik icon"
+              className="w-16 h-16 object-contain drop-shadow-sm mb-1 group-hover:scale-105 transition-transform"
             />
             <span className="text-3xl font-extrabold text-[#00b4d8] tracking-wide font-heading">Botik</span>
           </Link>
@@ -126,7 +129,7 @@ const LoginPage = () => {
               </label>
               <div className="relative">
                 <Mail size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input 
+                <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -143,14 +146,21 @@ const LoginPage = () => {
               </label>
               <div className="relative">
                 <Lock size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input 
-                  type="password"
+                <input
+                  type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100/50 focus:bg-white border border-slate-100 focus:border-[#00b4d8]/40 focus:ring-1 focus:ring-[#00b4d8]/10 text-slate-800 text-sm font-semibold transition-all outline-none"
+                  className="w-full pl-11 pr-12 py-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100/50 focus:bg-white border border-slate-100 focus:border-[#00b4d8]/40 focus:ring-1 focus:ring-[#00b4d8]/10 text-slate-800 text-sm font-semibold transition-all outline-none"
                   required
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none bg-transparent border-none p-0 cursor-pointer flex items-center justify-center active:scale-90 transition-transform"
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
               </div>
             </div>
 
@@ -193,11 +203,11 @@ const LoginPage = () => {
               </label>
               <div className="relative">
                 <User size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input 
+                <input
                   type="text"
                   value={reqName}
                   onChange={(e) => setReqName(e.target.value)}
-                  placeholder="e.g. Fatima Rahman"
+                  placeholder="e.g. Sufiyan Salam"
                   className="w-full pl-11 pr-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100/50 focus:bg-white border border-slate-100 focus:border-[#00b4d8]/40 text-slate-800 text-xs font-semibold transition-all outline-none"
                   required
                 />
@@ -210,7 +220,7 @@ const LoginPage = () => {
               </label>
               <div className="relative">
                 <Phone size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input 
+                <input
                   type="tel"
                   value={reqPhone}
                   onChange={(e) => setReqPhone(e.target.value)}
@@ -227,11 +237,11 @@ const LoginPage = () => {
               </label>
               <div className="relative">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-                <input 
+                <input
                   type="text"
                   value={reqInstagram}
                   onChange={(e) => setReqInstagram(e.target.value)}
-                  placeholder="e.g. @zara_abaya_house"
+                  placeholder="e.g. @sufiyan_salaam"
                   className="w-full pl-11 pr-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100/50 focus:bg-white border border-slate-100 focus:border-[#00b4d8]/40 text-slate-800 text-xs font-semibold transition-all outline-none"
                   required
                 />
@@ -244,7 +254,7 @@ const LoginPage = () => {
               </label>
               <div className="relative">
                 <MessageSquare size={16} className="absolute left-4 top-3 text-slate-400" />
-                <textarea 
+                <textarea
                   value={reqMessage}
                   onChange={(e) => setReqMessage(e.target.value)}
                   placeholder="Describe your boutique or ask any questions..."
@@ -256,9 +266,8 @@ const LoginPage = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className={`w-full py-3.5 rounded-xl bg-[#00b4d8] text-white font-bold text-xs hover:bg-[#0096b0] shadow-sm active:scale-[0.98] transition-all flex items-center justify-center gap-2 mt-4 border-none ${
-                isSubmitting ? 'opacity-70 cursor-not-allowed' : ''
-              }`}
+              className={`w-full py-3.5 rounded-xl bg-[#00b4d8] text-white font-bold text-xs hover:bg-[#0096b0] shadow-sm active:scale-[0.98] transition-all flex items-center justify-center gap-2 mt-4 border-none ${isSubmitting ? 'opacity-70 cursor-not-allowed' : ''
+                }`}
             >
               <span>{isSubmitting ? 'Submitting Request...' : 'Submit Access Request'}</span>
               {!isSubmitting && <ArrowRight size={14} />}
