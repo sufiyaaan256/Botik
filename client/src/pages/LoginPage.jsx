@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -23,7 +23,16 @@ const LoginPage = () => {
 
   // Mode state: 'login' or 'request' or 'success'
   const [mode, setMode] = useState('login');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Show success screen if FormSubmit redirected back with ?submitted=1
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('submitted') === '1') {
+      setMode('success');
+      // Clean URL without reloading
+      window.history.replaceState({}, '', '/login');
+    }
+  }, []);
 
   // Request access form state
   const [reqName, setReqName] = useState('');
@@ -42,9 +51,7 @@ const LoginPage = () => {
     navigate('/dashboard');
   };
 
-  const handleRequestSubmit = () => {
-    setMode('success');
-  };
+
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#dcf6fa] via-[#f2fdfd] to-[#dcf6fa] flex items-center justify-center p-4 relative overflow-hidden font-sans">
@@ -159,14 +166,13 @@ const LoginPage = () => {
         {mode === 'request' && (
           <form 
             action="https://formsubmit.co/sufiyansalam2006@gmail.com" 
-            method="POST" 
-            target="_blank" 
-            onSubmit={handleRequestSubmit} 
+            method="POST"
             className="space-y-4"
           >
             {/* FormSubmit Configuration Fields */}
             <input type="hidden" name="_subject" value={`🆕 Botik Access Request from ${reqName || 'New Owner'}`} />
             <input type="hidden" name="_captcha" value="false" />
+            <input type="hidden" name="_next" value="https://botik-shop.vercel.app/login?submitted=1" />
 
             <p className="text-xs text-slate-500 font-semibold text-center mb-2 leading-relaxed">
               Fill in your details, and we'll reach out to set up your boutique account instantly!
