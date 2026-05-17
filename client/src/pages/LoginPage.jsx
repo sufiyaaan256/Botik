@@ -20,6 +20,7 @@ const LoginPage = () => {
 
   // Mode state: 'login' or 'request' or 'success'
   const [mode, setMode] = useState('login'); 
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Request access form state
   const [reqName, setReqName] = useState('');
@@ -38,14 +39,43 @@ const LoginPage = () => {
     navigate('/dashboard');
   };
 
-  const handleRequestSubmit = (e) => {
+  const handleRequestSubmit = async (e) => {
     e.preventDefault();
     if (!reqName || !reqPhone || !reqInstagram) {
       setError('Please fill in Name, Phone Number, and Instagram handle.');
       return;
     }
     setError('');
-    setMode('success');
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch('https://formsubmit.co/ajax/sufiyansalam2006@gmail.com', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          'Boutique Owner Name': reqName,
+          'WhatsApp Phone Number': reqPhone,
+          'Instagram Handle': reqInstagram,
+          'Message / Store Notes': reqMessage || 'No message provided',
+          '_subject': `🆕 Botik Access Request from ${reqName}`,
+          '_honey': '', // Honey Pot field to block bots
+        })
+      });
+
+      const data = await response.json();
+      if (response.ok || data.success === 'true') {
+        setMode('success');
+      } else {
+        setError('Submission failed. Please try again or email us directly.');
+      }
+    } catch (err) {
+      setError('Connection error. Please check your internet and try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -225,10 +255,13 @@ const LoginPage = () => {
 
             <button
               type="submit"
-              className="w-full py-3.5 rounded-xl bg-[#00b4d8] text-white font-bold text-xs hover:bg-[#0096b0] shadow-sm active:scale-[0.98] transition-all flex items-center justify-center gap-2 mt-4 border-none"
+              disabled={isSubmitting}
+              className={`w-full py-3.5 rounded-xl bg-[#00b4d8] text-white font-bold text-xs hover:bg-[#0096b0] shadow-sm active:scale-[0.98] transition-all flex items-center justify-center gap-2 mt-4 border-none ${
+                isSubmitting ? 'opacity-70 cursor-not-allowed' : ''
+              }`}
             >
-              <span>Submit Access Request</span>
-              <ArrowRight size={14} />
+              <span>{isSubmitting ? 'Submitting Request...' : 'Submit Access Request'}</span>
+              {!isSubmitting && <ArrowRight size={14} />}
             </button>
 
             <div className="text-center pt-2">
