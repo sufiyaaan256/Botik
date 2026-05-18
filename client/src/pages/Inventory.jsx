@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Search, Package, Minus, Trash2, Filter, ImagePlus, Loader2, AlertCircle, X, ChevronDown } from 'lucide-react';
-import { get, post, patch, del } from '../lib/api';
+import { Plus, Search, Package, Minus, Trash2, Filter, ImagePlus, Loader2, AlertCircle, X, ChevronDown, Pencil } from 'lucide-react';
+import { get, post, patch, put, del } from '../lib/api';
 
 // ─────────────────────────────────────────
 // StackedImageDeck Component
@@ -83,6 +83,12 @@ const Inventory = () => {
   const [sizeFilters, setSizeFilters] = useState([]); // Array of selected sizes
   const [showFilters, setShowFilters] = useState(false);
 
+  // Edit item states
+  const [editingItem, setEditingItem] = useState(null);
+  const [editForm, setEditForm] = useState({ name: '', product_id: '', price: '', size: '', stock: {}, images: [] });
+  const [editError, setEditError] = useState('');
+  const [editSubmitting, setEditSubmitting] = useState(false);
+
   useEffect(() => { fetchItems(); }, []);
 
   const fetchItems = async () => {
@@ -95,6 +101,89 @@ const Inventory = () => {
       setFetchError(err.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleStartEdit = (item) => {
+    const sizesStr = (item.sizes || []).map(s => s.size).join(', ');
+    const stockObj = {};
+    (item.sizes || []).forEach(s => {
+      stockObj[s.size] = s.stock;
+    });
+
+    setEditingItem(item);
+    setEditForm({
+      name: item.name,
+      product_id: item.product_id || '',
+      price: item.price,
+      images: item.image_url ? item.image_url.split(',') : [],
+      size: sizesStr,
+      stock: stockObj
+    });
+    setEditError('');
+  };
+
+  const handleEditImageChange = async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    setEditSubmitting(true);
+    setEditError('');
+    try {
+      const compressionPromises = files.map(file => compressImage(file));
+      const compressedB64List = await Promise.all(compressionPromises);
+      
+      setEditForm(prev => ({
+        ...prev,
+        images: [...prev.images, ...compressedB64List].slice(0, 10)
+      }));
+    } catch (err) {
+      setEditError('Failed to process one or more images. Please verify your files.');
+    } finally {
+      setEditSubmitting(false);
+    }
+  };
+
+  const saveItemEdit = async (e) => {
+    e.preventDefault();
+    setEditError('');
+    const sizesArr = editForm.size.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+    if (!editForm.name.trim()) { setEditError('Item name is required.'); return; }
+    if (sizesArr.length === 0) { setEditError('At least one size is required.'); return; }
+
+    const sizes = sizesArr.map(sz => ({ size: sz, stock: Number(editForm.stock[sz]) || 0 }));
+    setEditSubmitting(true);
+    try {
+      // 1. Separate base64 uploads from existing public URLs
+      const base64Images = editForm.images.filter(img => img.startsWith('data:image'));
+      const existingUrls = editForm.images.filter(img => img.startsWith('http'));
+
+      let finalUrls = [...existingUrls];
+
+      // 2. Upload any new base64 images if present
+      if (base64Images.length > 0) {
+        const uploadRes = await post('/api/inventory/upload', { images: base64Images });
+        if (uploadRes && uploadRes.urls && uploadRes.urls.length > 0) {
+          finalUrls = [...finalUrls, ...uploadRes.urls];
+        }
+      }
+
+      // 3. Save details via PUT endpoint
+      const updated = await put(`/api/inventory/items/${editingItem.id}`, {
+        name: editForm.name.trim(),
+        product_id: editForm.product_id.trim() || null,
+        price: Number(editForm.price) || 0,
+        image_url: finalUrls.length > 0 ? finalUrls.join(',') : null,
+        sizes
+      });
+
+      // Update in local items list state
+      setItems(prev => prev.map(item => item.id === editingItem.id ? updated : item));
+      setEditingItem(null);
+    } catch (err) {
+      setEditError(err.message || 'Failed to save item changes.');
+    } finally {
+      setEditSubmitting(false);
     }
   };
 
@@ -621,22 +710,209 @@ const Inventory = () => {
                   </div>
                 </div>
 
-                {/* Delete */}
-                <div className="shrink-0 mt-1">
+                {/* Actions (Edit & Delete) */}
+                <div className="shrink-0 mt-1 flex items-center gap-1">
                   {deletingId === item.id ? (
                     <div className="flex items-center gap-2">
                       <button onClick={() => deleteItem(item.id)} className="text-xs font-bold text-white bg-rose-500 hover:bg-rose-600 px-3 py-1.5 rounded-lg transition-all">Confirm</button>
                       <button onClick={() => setDeletingId(null)} className="text-xs font-bold text-slate-500 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition-all">Cancel</button>
                     </div>
                   ) : (
-                    <button onClick={() => setDeletingId(item.id)} className="text-slate-300 hover:text-rose-500 p-2 hover:bg-rose-50 rounded-xl transition-all">
-                      <Trash2 size={20} />
-                    </button>
+                    <>
+                      <button onClick={() => handleStartEdit(item)} className="text-slate-300 hover:text-[#00b4d8] p-2 hover:bg-[#00b4d8]/5 rounded-xl transition-all" title="Edit Item">
+                        <Pencil size={18} />
+                      </button>
+                      <button onClick={() => setDeletingId(item.id)} className="text-slate-300 hover:text-rose-500 p-2 hover:bg-rose-50 rounded-xl transition-all" title="Delete Item">
+                        <Trash2 size={18} />
+                      </button>
+                    </>
                   )}
                 </div>
               </div>
             );
           })}
+        </div>
+      )}
+      {/* Edit Overlay Modal */}
+      {editingItem && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div 
+            className="bg-white/95 backdrop-blur-2xl w-full max-w-2xl rounded-3xl border-2 border-white shadow-[0_24px_50px_rgba(0,180,216,0.15)] p-6 md:p-8 space-y-6 max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-200 animate-out duration-150"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="flex justify-between items-center pb-4 border-b border-slate-100">
+              <div>
+                <h3 className="text-xl font-black text-slate-900">Edit Item Details</h3>
+                <p className="text-xs text-slate-400 font-bold uppercase tracking-wider mt-0.5">Modify item metadata, pricing, and images</p>
+              </div>
+              <button 
+                onClick={() => setEditingItem(null)}
+                className="text-slate-400 hover:text-slate-600 p-1.5 hover:bg-slate-100 rounded-xl transition-all"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {editError && (
+              <div className="p-3 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold flex items-center gap-2 border border-rose-100">
+                <AlertCircle size={14} />{editError}
+              </div>
+            )}
+
+            <form onSubmit={saveItemEdit} className="space-y-6">
+              <div className="flex flex-col md:flex-row gap-8 items-start">
+                {/* Image Edit Section */}
+                <div className="w-full md:w-32 shrink-0">
+                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Images ({editForm.images.length}/10)</label>
+                  <div className="relative w-full h-32 flex flex-col items-center justify-center">
+                    {editForm.images.length > 0 ? (
+                      <div className="relative w-full h-full rounded-2xl overflow-visible flex items-center justify-center">
+                        <StackedImageDeck images={editForm.images} name="Edit Preview" isPreview={true} />
+                        
+                        {/* Add more button */}
+                        <label className="absolute -bottom-2 -right-2 w-8 h-8 bg-[#00b4d8] hover:bg-[#0096b4] text-white rounded-full flex items-center justify-center shadow-md cursor-pointer transition-all hover:scale-105 z-30">
+                          <Plus size={16} />
+                          <input type="file" accept="image/*" multiple className="hidden" onChange={handleEditImageChange} />
+                        </label>
+
+                        {/* Reset button */}
+                        <button
+                          type="button"
+                          onClick={() => setEditForm(prev => ({ ...prev, images: [] }))}
+                          className="absolute -top-2 -left-2 w-7 h-7 bg-rose-500 hover:bg-rose-600 text-white rounded-full flex items-center justify-center shadow-md transition-all hover:scale-105 z-30"
+                          title="Clear all images"
+                        >
+                          <X size={14} />
+                        </button>
+                      </div>
+                    ) : (
+                      <label className="flex flex-col items-center justify-center w-full h-full bg-white border-2 border-dashed border-slate-200 rounded-2xl hover:bg-slate-50 hover:border-[#00B4D8] transition-all cursor-pointer overflow-hidden relative group shadow-sm">
+                        <div className="flex flex-col items-center text-slate-400">
+                          <ImagePlus size={24} className="mb-2" />
+                          <span className="text-[10px] font-bold uppercase tracking-wider">Upload</span>
+                        </div>
+                        <input type="file" accept="image/*" multiple className="hidden" onChange={handleEditImageChange} />
+                      </label>
+                    )}
+                  </div>
+
+                  {/* Edit mode mini thumbnail tray */}
+                  {editForm.images.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mt-4 max-h-24 overflow-y-auto justify-center bg-slate-50/50 p-1.5 rounded-xl border border-slate-100/50">
+                      {editForm.images.map((img, idx) => (
+                        <div key={idx} className="relative w-8 h-8 rounded-lg border border-slate-200 overflow-hidden shadow-sm shrink-0 group">
+                          <img src={img} className="w-full h-full object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => setEditForm(prev => ({ ...prev, images: prev.images.filter((_, i) => i !== idx) }))}
+                            className="absolute inset-0 bg-rose-600/80 text-white opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"
+                          >
+                            <X size={12} className="stroke-[3px]" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Form fields */}
+                <div className="flex-1 space-y-4 w-full">
+                  {/* Name and ID */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Item Name</label>
+                      <input 
+                        type="text" 
+                        value={editForm.name} 
+                        onChange={e => setEditForm({ ...editForm, name: e.target.value })}
+                        className="w-full px-4 py-2.5 bg-white border border-slate-100 rounded-xl focus:ring-2 focus:ring-[#00B4D8] outline-none text-sm font-semibold shadow-sm text-slate-800" 
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Product ID</label>
+                      <input 
+                        type="text" 
+                        value={editForm.product_id} 
+                        onChange={e => setEditForm({ ...editForm, product_id: e.target.value })}
+                        className="w-full px-4 py-2.5 bg-white border border-slate-100 rounded-xl focus:ring-2 focus:ring-[#00B4D8] outline-none text-sm font-semibold shadow-sm text-slate-800" 
+                      />
+                    </div>
+                  </div>
+
+                  {/* Price and Sizes */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Price (₹)</label>
+                      <input 
+                        type="number" 
+                        min="0" 
+                        value={editForm.price} 
+                        onChange={e => setEditForm({ ...editForm, price: e.target.value })}
+                        className="w-full px-4 py-2.5 bg-white border border-slate-100 rounded-xl focus:ring-2 focus:ring-[#00B4D8] outline-none text-sm font-semibold shadow-sm text-slate-800" 
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Sizes</label>
+                      <input 
+                        type="text" 
+                        value={editForm.size} 
+                        onChange={e => setEditForm({ ...editForm, size: e.target.value })}
+                        placeholder="e.g. S, M, L"
+                        className="w-full px-4 py-2.5 bg-white border border-slate-100 rounded-xl focus:ring-2 focus:ring-[#00B4D8] outline-none text-sm font-semibold shadow-sm text-slate-800" 
+                      />
+                    </div>
+                  </div>
+
+                  {/* Size Stock Management */}
+                  {editForm.size.trim() !== '' && (
+                    <div className="space-y-2 pt-2">
+                      <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Stock Levels per Size</label>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-36 overflow-y-auto pr-1">
+                        {editForm.size.split(',').map(s => s.trim().toUpperCase()).filter(Boolean).map((sz, i) => (
+                          <div key={`${sz}-${i}`} className="flex gap-2 items-center bg-slate-50 p-2 rounded-xl border border-slate-100">
+                            <span className="text-xs font-bold w-6 text-slate-400 shrink-0 text-right">{sz}</span>
+                            <input 
+                              type="number" 
+                              min="0" 
+                              placeholder="Qty" 
+                              value={editForm.stock[sz] === undefined ? '' : editForm.stock[sz]}
+                              onChange={e => setEditForm({ ...editForm, stock: { ...editForm.stock, [sz]: e.target.value } })}
+                              className="w-full px-2.5 py-1.5 bg-white border border-slate-100 rounded-lg focus:ring-2 focus:ring-[#00B4D8] outline-none text-xs font-semibold shadow-sm text-slate-800" 
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Action buttons */}
+              <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setEditingItem(null)}
+                  className="px-5 py-2.5 border border-slate-100 hover:bg-slate-50 rounded-xl text-xs font-bold text-slate-500 transition-all shadow-sm"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={editSubmitting}
+                  className="px-6 py-2.5 bg-[#00b4d8] hover:bg-[#0096b4] disabled:opacity-50 disabled:cursor-not-allowed rounded-xl text-xs font-bold text-white flex items-center gap-1.5 transition-all shadow-md"
+                >
+                  {editSubmitting ? (
+                    <>
+                      <Loader2 size={14} className="animate-spin" />
+                      <span>Saving Changes...</span>
+                    </>
+                  ) : (
+                    <span>Save Changes</span>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>

@@ -238,4 +238,83 @@ router.patch('/items/:id/sizes/:sizeId', async (req, res) => {
     }
 });
 
+// ─────────────────────────────────────────
+// PUT /api/inventory/items/:id
+// Edit item details (name, price, image_url, product_id, sizes)
+// ─────────────────────────────────────────
+router.put('/items/:id', async (req, res) => {
+    try {
+        const { shop_id } = req.shop;
+        const { id } = req.params;
+        const { name, price, image_url, product_id, sizes } = req.body;
+
+        if (!name || price === undefined) {
+            return res.status(400).json({ error: 'name and price are required' });
+        }
+
+        // Verify item belongs to this shop
+        const { data: item, error: fetchError } = await supabase
+            .from('items')
+            .select('id')
+            .eq('id', id)
+            .eq('shop_id', shop_id)
+            .single();
+
+        if (fetchError || !item) {
+            return res.status(404).json({ error: 'Item not found' });
+        }
+
+        // Update item details
+        const { data: updatedItem, error: updateError } = await supabase
+            .from('items')
+            .update({
+                name: name.trim(),
+                price: Number(price) || 0,
+                product_id: product_id ? product_id.trim() : null,
+                image_url: image_url || null
+            })
+            .eq('id', id)
+            .select()
+            .single();
+
+        if (updateError) throw updateError;
+
+        // Sync sizes if provided
+        if (sizes && Array.isArray(sizes)) {
+            // Delete old sizes
+            await supabase
+                .from('item_sizes')
+                .delete()
+                .eq('item_id', id);
+
+            // Insert new sizes
+            if (sizes.length > 0) {
+                const sizeRows = sizes.map(s => ({
+                    item_id: id,
+                    size: s.size.trim().toUpperCase(),
+                    stock: Number(s.stock) || 0
+                }));
+                const { error: sizesError } = await supabase
+                    .from('item_sizes')
+                    .insert(sizeRows);
+                
+                if (sizesError) throw sizesError;
+            }
+        }
+
+        // Fetch updated sizes to return complete item
+        const { data: finalSizes, error: finalSizesError } = await supabase
+            .from('item_sizes')
+            .select('*')
+            .eq('item_id', id);
+
+        if (finalSizesError) throw finalSizesError;
+
+        res.json({ ...updatedItem, sizes: finalSizes });
+    } catch (err) {
+        console.error('PUT /items/:id error:', err.message);
+        res.status(500).json({ error: 'Failed to update item details' });
+    }
+});
+
 module.exports = router;
