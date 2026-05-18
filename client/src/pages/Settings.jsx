@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Store, Bot, Lock, AlertTriangle, Copy, Check, Info, Pause, Play, MessageCircle, Save, Loader2 } from 'lucide-react';
+import { Store, Bot, Lock, AlertTriangle, Copy, Check, Info, Pause, Play, MessageCircle, Save, Loader2, LogOut } from 'lucide-react';
 import { get, patch } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -7,6 +7,12 @@ import { useToast } from '../context/ToastContext';
 const SettingsPage = () => {
   const { shop, updateShop, logout } = useAuth();
   const { addToast } = useToast();
+
+  const handleLogout = () => {
+    if (window.confirm('Are you sure you want to sign out?')) {
+      logout();
+    }
+  };
 
   const [profile, setProfile] = useState({ shop_name: '', owner_name: '', instagram_handle: '', whatsapp_number: '' });
   const [bot, setBot] = useState({ greeting_message: '', collect_order_details: true, notify_on_zero_stock: true, suggest_alternatives: false, bot_active: true });
@@ -105,9 +111,15 @@ const SettingsPage = () => {
 
   return (
     <div className="space-y-8 max-w-4xl mx-auto pb-16">
-      <header className="space-y-1">
-        <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">Settings</h2>
-        <p className="text-slate-500 text-sm">Manage your shop profile, bot, and account</p>
+      <header className="flex justify-between items-center gap-4">
+        <div className="space-y-1">
+          <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">Settings</h2>
+          <p className="text-slate-500 text-sm">Manage your shop profile, bot, and account</p>
+        </div>
+        <button onClick={handleLogout} className="bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 border border-slate-100 hover:border-rose-100 transition-all duration-200 shadow-sm">
+          <LogOut size={14} />
+          Sign out
+        </button>
       </header>
 
       {/* Shop Profile */}
@@ -234,7 +246,7 @@ const SettingsPage = () => {
               <h4 className="text-sm font-bold text-slate-800">Sign out</h4>
               <p className="text-xs text-slate-400 font-medium">Log out of the dashboard on this device.</p>
             </div>
-            <button onClick={logout} className="px-5 py-2 rounded-xl text-xs font-bold bg-white border border-rose-100 text-rose-500 hover:bg-rose-50 transition-all shadow-sm">Sign out</button>
+            <button onClick={handleLogout} className="px-5 py-2 rounded-xl text-xs font-bold bg-white border border-rose-100 text-rose-500 hover:bg-rose-50 transition-all shadow-sm">Sign out</button>
           </div>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4">
             <div className="space-y-0.5">

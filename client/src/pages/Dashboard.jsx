@@ -26,12 +26,17 @@ const Dashboard = () => {
 
   // Derive stats from real data
   const totalItems = items.length;
-  const inStock = items.filter(i => (i.sizes || []).some(s => s.stock > 0)).length;
-  const lowStock = items.filter(i => (i.sizes || []).some(s => s.stock > 0 && s.stock <= 2)).length;
-  const soldOut = items.filter(i => (i.sizes || []).every(s => s.stock === 0)).length;
+  const getItemTotalStock = (item) => (item.sizes || []).reduce((sum, s) => sum + Number(s.stock || 0), 0);
+
+  const inStock = items.filter(i => getItemTotalStock(i) > 5).length;
+  const lowStock = items.filter(i => {
+    const tot = getItemTotalStock(i);
+    return tot > 0 && tot <= 5;
+  }).length;
+  const soldOut = items.filter(i => getItemTotalStock(i) === 0).length;
 
   const alertItems = items.filter(i =>
-    (i.sizes || []).some(s => s.stock <= 2)
+    (i.sizes || []).some(s => Number(s.stock || 0) <= 2)
   ).slice(0, 5);
 
   const handleBotToggle = async () => {
@@ -93,7 +98,7 @@ const Dashboard = () => {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <StatCard icon={Shirt} label="Total items" value={totalItems} sub="across all sizes" subColor="text-slate-400" />
         <StatCard icon={CheckCircle2} label="In stock" value={inStock} sub="ready to ship" subColor="text-[#10b981]" />
-        <StatCard icon={AlertTriangle} label="Low stock" value={lowStock} sub="1-2 pieces left" subColor="text-amber-500" />
+        <StatCard icon={AlertTriangle} label="Low stock" value={lowStock} sub="5 or fewer left" subColor="text-amber-500" />
         <StatCard icon={XCircle} label="Sold out" value={soldOut} sub="update or remove" subColor="text-rose-500" />
       </div>
 

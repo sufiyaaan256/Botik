@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Search, Package, Minus, Trash2, Filter, ImagePlus, Loader2, AlertCircle } from 'lucide-react';
+import { Plus, Search, Package, Minus, Trash2, Filter, ImagePlus, Loader2, AlertCircle, X, ChevronDown } from 'lucide-react';
 import { get, post, patch, del } from '../lib/api';
 
 const Inventory = () => {
@@ -11,6 +11,9 @@ const Inventory = () => {
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState(null); // id confirming delete
   const [search, setSearch] = useState('');
+  const [statusFilters, setStatusFilters] = useState([]); // Array: 'IN_STOCK', 'LOW_STOCK', 'OUT_OF_STOCK'
+  const [sizeFilters, setSizeFilters] = useState([]); // Array of selected sizes
+  const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => { fetchItems(); }, []);
 
@@ -86,20 +89,200 @@ const Inventory = () => {
     }
   };
 
-  const filtered = items.filter(i => i.name.toLowerCase().includes(search.toLowerCase()));
+  const availableSizes = Array.from(
+    new Set(
+      items.flatMap(item => (item.sizes || []).map(s => s.size.trim().toUpperCase()))
+    )
+  ).sort();
+
+  const filtered = items.filter(i => {
+    // 1. Search Query Match
+    const nameStr = (i.name || '').toLowerCase();
+    const idStr = (i.product_id || '').toLowerCase();
+    const query = search.toLowerCase();
+    const matchesSearch = nameStr.includes(query) || idStr.includes(query);
+
+    // 2. Status Filter Match
+    const totalStock = (i.sizes || []).reduce((a, s) => a + Number(s.stock || 0), 0);
+    let matchesStatus = true;
+    if (statusFilters.length > 0) {
+      let itemStatus = 'OUT_OF_STOCK';
+      if (totalStock > 5) {
+        itemStatus = 'IN_STOCK';
+      } else if (totalStock > 0 && totalStock <= 5) {
+        itemStatus = 'LOW_STOCK';
+      }
+      matchesStatus = statusFilters.includes(itemStatus);
+    }
+
+    // 3. Size Filter Match
+    let matchesSize = true;
+    if (sizeFilters.length > 0) {
+      matchesSize = (i.sizes || []).some(s => sizeFilters.includes(s.size.trim().toUpperCase()));
+    }
+
+    return matchesSearch && matchesStatus && matchesSize;
+  });
+
+  const toggleStatusFilter = (id) => {
+    setStatusFilters(prev => 
+      prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
+    );
+  };
+
+  const toggleSizeFilter = (sz) => {
+    setSizeFilters(prev => 
+      prev.includes(sz) ? prev.filter(x => x !== sz) : [...prev, sz]
+    );
+  };
+
+  const hasActiveFilters = statusFilters.length > 0 || sizeFilters.length > 0;
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">Inventory</h2>
           <p className="text-slate-500 mt-0.5 text-sm">Manage your shop items and stock levels.</p>
         </div>
         <div className="flex items-center gap-3">
+          {/* Search Input with X mark */}
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-            <input type="text" placeholder="Search items..." value={search} onChange={e => setSearch(e.target.value)}
-              className="pl-10 pr-4 py-2 bg-white/80 backdrop-blur-xl border-2 border-white rounded-xl focus:ring-2 focus:ring-[#00B4D8] focus:border-transparent transition-all shadow-[0_4px_20px_rgba(0,180,216,0.05)] text-sm outline-none w-64" />
+            <input 
+              type="text" 
+              placeholder="Search name or ID..." 
+              value={search} 
+              onChange={e => setSearch(e.target.value)}
+              className="pl-10 pr-9 py-2 bg-white/80 backdrop-blur-xl border-2 border-white rounded-xl focus:ring-2 focus:ring-[#00B4D8] focus:border-transparent transition-all shadow-[0_4px_20px_rgba(0,180,216,0.05)] text-sm outline-none w-60 font-semibold text-slate-800" 
+            />
+            {search && (
+              <button 
+                onClick={() => setSearch('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors p-0.5 rounded-md hover:bg-slate-100/50"
+              >
+                <X size={14} />
+              </button>
+            )}
+          </div>
+
+          {/* Filter Popover Trigger */}
+          <div className="relative">
+            <button
+              onClick={() => setShowFilters(!showFilters)}
+              className={`px-4 py-2 bg-white hover:bg-slate-50 border border-slate-100 rounded-xl font-bold text-xs flex items-center gap-2 transition-all shadow-sm ${
+                hasActiveFilters
+                  ? 'border-[#00b4d8]/40 bg-[#00b4d8]/5 text-[#00b4d8] hover:bg-[#00b4d8]/10'
+                  : 'text-slate-600'
+              }`}
+            >
+              <Filter size={14} />
+              <span>Filters</span>
+              {hasActiveFilters && (
+                <span className="w-5 h-5 bg-[#00b4d8] text-white rounded-full flex items-center justify-center text-[10px] font-black shrink-0 shadow-sm border border-white">
+                  {statusFilters.length + sizeFilters.length}
+                </span>
+              )}
+              <ChevronDown size={14} className={`opacity-60 transition-transform ${showFilters ? 'rotate-180' : ''}`} />
+            </button>
+
+            {/* Floating Filter Card */}
+            {showFilters && (
+              <>
+                <div className="fixed inset-0 z-10" onClick={() => setShowFilters(false)} />
+                <div className="absolute right-0 mt-2 w-72 bg-white/95 backdrop-blur-2xl border border-slate-100/80 rounded-2xl shadow-[0_12px_40px_rgba(0,180,216,0.12)] p-4 z-20 space-y-4 animate-in fade-in slide-in-from-top-2 duration-150">
+                  
+                  {/* Stock Status */}
+                  <div className="space-y-2">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block font-sans">Stock status (Multi-Select)</span>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <button
+                        onClick={() => setStatusFilters([])}
+                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-left transition-all ${
+                          statusFilters.length === 0
+                            ? 'bg-[#00b4d8]/10 text-[#008ba8]'
+                            : 'text-slate-600 hover:bg-slate-50'
+                        }`}
+                      >
+                        All Statuses
+                      </button>
+                      {[
+                        { id: 'IN_STOCK', label: 'In Stock' },
+                        { id: 'LOW_STOCK', label: 'Low Stock' },
+                        { id: 'OUT_OF_STOCK', label: 'Out of Stock' }
+                      ].map(tab => {
+                        const active = statusFilters.includes(tab.id);
+                        return (
+                          <button
+                            key={tab.id}
+                            onClick={() => toggleStatusFilter(tab.id)}
+                            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-left transition-all flex items-center justify-between ${
+                              active
+                                ? 'bg-[#00b4d8] text-white shadow-sm'
+                                : 'text-slate-600 hover:bg-slate-50'
+                            }`}
+                          >
+                            <span>{tab.label}</span>
+                            {active && <span className="text-[8px] bg-white/20 px-1 rounded">✓</span>}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Size Filter */}
+                  <div className="space-y-2 pt-3 border-t border-slate-100">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block font-sans">Available Sizes (Multi-Select)</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      <button
+                        onClick={() => setSizeFilters([])}
+                        className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-all ${
+                          sizeFilters.length === 0
+                            ? 'bg-[#00b4d8] text-white shadow-sm'
+                            : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
+                        }`}
+                      >
+                        All Sizes
+                      </button>
+                      {availableSizes.map(sz => {
+                        const active = sizeFilters.includes(sz);
+                        return (
+                          <button
+                            key={sz}
+                            onClick={() => toggleSizeFilter(sz)}
+                            className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-all flex items-center gap-1 ${
+                              active
+                                ? 'bg-[#00b4d8] text-white shadow-sm'
+                                : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
+                            }`}
+                          >
+                            <span>{sz}</span>
+                            {active && <span className="opacity-80 text-[8px]">✓</span>}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Reset Actions */}
+                  {hasActiveFilters && (
+                    <div className="pt-2 border-t border-slate-100 flex justify-end">
+                      <button
+                        onClick={() => {
+                          setStatusFilters([]);
+                          setSizeFilters([]);
+                          setShowFilters(false);
+                        }}
+                        className="text-[10px] font-bold text-slate-400 hover:text-rose-500 transition-colors uppercase tracking-wider"
+                      >
+                        Clear Filters
+                      </button>
+                    </div>
+                  )}
+
+                </div>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -126,50 +309,57 @@ const Inventory = () => {
             </label>
           </div>
 
-          <div className="flex-1 flex flex-col md:flex-row gap-6 w-full items-start">
-            <div className="flex-1 space-y-2">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Item Name</label>
-              <input type="text" placeholder="e.g. Silk Saree" value={form.name} onChange={e => setForm({...form, name: e.target.value})}
-                className="w-full px-4 py-2.5 bg-white border border-slate-100 rounded-xl focus:ring-2 focus:ring-[#00B4D8] outline-none text-sm font-medium shadow-sm" />
+          <div className="flex-1 flex flex-col gap-6 w-full">
+            {/* Row 1: Name and Product ID */}
+            <div className="flex flex-col md:flex-row gap-6 w-full">
+              <div className="flex-[2] space-y-2">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Item Name</label>
+                <input type="text" placeholder="e.g. Silk Saree" value={form.name} onChange={e => setForm({...form, name: e.target.value})}
+                  className="w-full px-4 py-2.5 bg-white border border-slate-100 rounded-xl focus:ring-2 focus:ring-[#00B4D8] outline-none text-sm font-medium shadow-sm" />
+              </div>
+              <div className="flex-1 space-y-2">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Product ID</label>
+                <input type="text" placeholder="e.g. P-101" value={form.product_id} onChange={e => setForm({...form, product_id: e.target.value})}
+                  className="w-full px-4 py-2.5 bg-white border border-slate-100 rounded-xl focus:ring-2 focus:ring-[#00B4D8] outline-none text-sm font-medium shadow-sm" />
+              </div>
             </div>
-            <div className="flex-1 space-y-2">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Product ID</label>
-              <input type="text" placeholder="e.g. P-101" value={form.product_id} onChange={e => setForm({...form, product_id: e.target.value})}
-                className="w-full px-4 py-2.5 bg-white border border-slate-100 rounded-xl focus:ring-2 focus:ring-[#00B4D8] outline-none text-sm font-medium shadow-sm" />
-            </div>
-            <div className="flex-1 space-y-2">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Sizes</label>
-              <input type="text" placeholder="e.g. S, M, L" value={form.size} onChange={e => setForm({...form, size: e.target.value})}
-                className="w-full px-4 py-2.5 bg-white border border-slate-100 rounded-xl focus:ring-2 focus:ring-[#00B4D8] outline-none text-sm font-medium shadow-sm" />
-            </div>
-            <div className="flex-1 space-y-2">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Price (₹)</label>
-              <input type="number" min="0" placeholder="0.00" value={form.price} onChange={e => setForm({...form, price: e.target.value})}
-                className="w-full px-4 py-2.5 bg-white border border-slate-100 rounded-xl focus:ring-2 focus:ring-[#00B4D8] outline-none text-sm font-medium shadow-sm" />
-            </div>
-            <div className="flex-[1.5] space-y-2">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Stock</label>
-              <div className="flex items-start gap-3">
-                <div className="flex-1">
-                  {form.size.trim() === '' ? (
-                    <input type="text" placeholder="Add sizes first" disabled className="w-full px-3 py-2.5 bg-slate-50 border border-slate-100 rounded-xl text-sm opacity-50 cursor-not-allowed shadow-sm" />
-                  ) : (
-                    <div className="max-h-48 overflow-y-auto space-y-2 pr-1">
-                      {form.size.split(',').map(s => s.trim().toUpperCase()).filter(Boolean).map((sz, i) => (
-                        <div key={`${sz}-${i}`} className="flex gap-3 items-center">
-                          <span className="text-xs font-bold w-8 text-slate-400 shrink-0 text-right">{sz}</span>
-                          <input type="number" min="0" placeholder="Qty" value={form.stock[sz] || ''}
-                            onChange={e => setForm({...form, stock: {...form.stock, [sz]: e.target.value}})}
-                            className="w-full px-3 py-2 bg-white border border-slate-100 rounded-xl focus:ring-2 focus:ring-[#00B4D8] outline-none text-sm font-medium shadow-sm" />
-                        </div>
-                      ))}
-                    </div>
-                  )}
+
+            {/* Row 2: Sizes, Price, Stock */}
+            <div className="flex flex-col md:flex-row gap-6 w-full items-start">
+              <div className="flex-1 space-y-2">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Sizes</label>
+                <input type="text" placeholder="e.g. S, M, L" value={form.size} onChange={e => setForm({...form, size: e.target.value})}
+                  className="w-full px-4 py-2.5 bg-white border border-slate-100 rounded-xl focus:ring-2 focus:ring-[#00B4D8] outline-none text-sm font-medium shadow-sm" />
+              </div>
+              <div className="flex-1 space-y-2">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Price (₹)</label>
+                <input type="number" min="0" placeholder="0.00" value={form.price} onChange={e => setForm({...form, price: e.target.value})}
+                  className="w-full px-4 py-2.5 bg-white border border-slate-100 rounded-xl focus:ring-2 focus:ring-[#00B4D8] outline-none text-sm font-medium shadow-sm" />
+              </div>
+              <div className="flex-[1.5] space-y-2">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Stock</label>
+                <div className="flex items-start gap-3">
+                  <div className="flex-1">
+                    {form.size.trim() === '' ? (
+                      <input type="text" placeholder="Add sizes first" disabled className="w-full px-3 py-2.5 bg-slate-50 border border-slate-100 rounded-xl text-sm opacity-50 cursor-not-allowed shadow-sm" />
+                    ) : (
+                      <div className="max-h-48 overflow-y-auto space-y-2 pr-1">
+                        {form.size.split(',').map(s => s.trim().toUpperCase()).filter(Boolean).map((sz, i) => (
+                          <div key={`${sz}-${i}`} className="flex gap-3 items-center">
+                            <span className="text-xs font-bold w-8 text-slate-400 shrink-0 text-right">{sz}</span>
+                            <input type="number" min="0" placeholder="Qty" value={form.stock[sz] || ''}
+                              onChange={e => setForm({...form, stock: {...form.stock, [sz]: e.target.value}})}
+                              className="w-full px-3 py-2 bg-white border border-slate-100 rounded-xl focus:ring-2 focus:ring-[#00B4D8] outline-none text-sm font-medium shadow-sm" />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <button type="submit" disabled={submitting}
+                    className={`w-12 h-[42px] bg-[#00b4d8] text-white rounded-xl font-bold flex items-center justify-center shrink-0 hover:bg-[#0096b4] transition-all shadow-md ${submitting ? 'opacity-70 cursor-not-allowed' : ''}`}>
+                    {submitting ? <Loader2 size={16} className="animate-spin" /> : <Plus size={20} />}
+                  </button>
                 </div>
-                <button type="submit" disabled={submitting}
-                  className={`w-12 h-[42px] bg-[#00b4d8] text-white rounded-xl font-bold flex items-center justify-center shrink-0 hover:bg-[#0096b4] transition-all shadow-md ${submitting ? 'opacity-70 cursor-not-allowed' : ''}`}>
-                  {submitting ? <Loader2 size={16} className="animate-spin" /> : <Plus size={20} />}
-                </button>
               </div>
             </div>
           </div>
@@ -194,12 +384,12 @@ const Inventory = () => {
       ) : filtered.length === 0 ? (
         <div className="py-20 text-center text-slate-400">
           <Package size={40} className="mx-auto mb-3 opacity-30" />
-          <p className="font-semibold">{search ? 'No items match your search.' : 'No items yet. Add your first item above!'}</p>
+          <p className="font-semibold">{search || hasActiveFilters ? 'No items match your search or filter criteria.' : 'No items yet. Add your first item above!'}</p>
         </div>
       ) : (
         <div className="flex flex-col gap-4">
           {filtered.map((item) => {
-            const totalStock = (item.sizes || []).reduce((a, s) => a + s.stock, 0);
+            const totalStock = (item.sizes || []).reduce((a, s) => a + Number(s.stock || 0), 0);
             return (
               <div key={item.id} className="bg-white/80 backdrop-blur-2xl p-6 rounded-3xl border-2 border-white shadow-[0_8px_30px_rgba(0,180,216,0.08)] flex justify-between items-start gap-6 hover:shadow-[0_12px_40px_rgba(0,180,216,0.12)] transition-all">
                 <div className="flex flex-col sm:flex-row gap-6 w-full">
@@ -214,19 +404,23 @@ const Inventory = () => {
                   </div>
 
                   <div className="flex flex-col gap-3 flex-1">
-                    <div className="flex items-center gap-3 flex-wrap">
-                      <h4 className="font-bold text-slate-900 text-xl leading-tight">{item.name}</h4>
-                      {item.product_id && (
-                        <span className="px-2.5 py-1 rounded-lg bg-[#00b4d8]/8 text-[#0096b4] text-[11px] font-bold tracking-widest border border-[#00b4d8]/15 font-mono">
-                          {item.product_id}
-                        </span>
-                      )}
-                      <div className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border ${
-                        totalStock === 0 ? 'bg-rose-50 text-rose-600 border-rose-100' :
-                        totalStock <= 5 ? 'bg-amber-50 text-amber-600 border-amber-100' :
-                        'bg-emerald-50 text-emerald-600 border-emerald-100'}`}>
-                        {totalStock === 0 ? 'Out of Stock' : totalStock <= 5 ? 'Low Stock' : 'In Stock'}
+                    <div className="flex flex-col gap-1">
+                      <div className="flex items-center gap-3 flex-wrap">
+                        <h4 className="font-bold text-slate-900 text-xl leading-tight">{item.name}</h4>
+                        <div className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border ${
+                          totalStock === 0 ? 'bg-rose-50 text-rose-600 border-rose-100' :
+                          totalStock <= 5 ? 'bg-amber-50 text-amber-600 border-amber-100' :
+                          'bg-emerald-50 text-emerald-600 border-emerald-100'}`}>
+                          {totalStock === 0 ? 'Out of Stock' : totalStock <= 5 ? 'Low Stock' : 'In Stock'}
+                        </div>
                       </div>
+                      {item.product_id && (
+                        <div className="flex mt-0.5">
+                          <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-bold tracking-wider font-mono">
+                            ID: {item.product_id}
+                          </span>
+                        </div>
+                      )}
                     </div>
                     <p className="text-2xl font-bold text-[#00b4d8]">₹{Number(item.price).toLocaleString('en-IN')}</p>
 
