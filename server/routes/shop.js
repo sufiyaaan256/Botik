@@ -143,7 +143,7 @@ router.patch('/password', async (req, res) => {
         }
 
         // Hash new password and update
-        const newHash = await bcrypt.hash(new_password, 10);
+        const newHash = await bcrypt.hash(new_password, 12);
         const { error: updateError } = await supabase
             .from('shops')
             .update({ password_hash: newHash })

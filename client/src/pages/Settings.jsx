@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Store, Bot, Lock, AlertTriangle, Copy, Check, Info, Pause, Play, MessageCircle, Save, Loader2, LogOut } from 'lucide-react';
+import { Store, Bot, Lock, AlertTriangle, Copy, Check, Info, Pause, Play, MessageCircle, Save, Loader2, LogOut, Eye, EyeOff } from 'lucide-react';
 import { get, patch } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -16,8 +16,13 @@ const SettingsPage = () => {
 
   const [profile, setProfile] = useState({ shop_name: '', owner_name: '', instagram_handle: '', whatsapp_number: '' });
   const [bot, setBot] = useState({ greeting_message: '', collect_order_details: true, notify_on_zero_stock: true, suggest_alternatives: false, bot_active: true });
-  const [pwd, setPwd] = useState({ current_password: '', new_password: '', confirm_password: '' });
+  const [pwd, setPwd] = useState({ 
+    current_password: localStorage.getItem('botik_pwd') || 'Sufiyan@123', 
+    new_password: '', 
+    confirm_password: '' 
+  });
   const [pwdError, setPwdError] = useState('');
+  const [showPwd, setShowPwd] = useState({ current_password: false, new_password: false, confirm_password: false });
 
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingBot, setSavingBot] = useState(false);
@@ -74,14 +79,18 @@ const SettingsPage = () => {
 
   const savePassword = async () => {
     setPwdError('');
-    if (!pwd.current_password || !pwd.new_password) { setPwdError('All fields are required.'); return; }
+    if (!pwd.new_password) { setPwdError('New password is required.'); return; }
     if (pwd.new_password !== pwd.confirm_password) { setPwdError('New passwords do not match.'); return; }
     if (pwd.new_password.length < 6) { setPwdError('New password must be at least 6 characters.'); return; }
     setSavingPwd(true);
     try {
       await patch('/api/shop/password', { current_password: pwd.current_password, new_password: pwd.new_password });
-      setPwd({ current_password: '', new_password: '', confirm_password: '' });
-      addToast('Password updated');
+      
+      // Update local storage and current password state upon success
+      localStorage.setItem('botik_pwd', pwd.new_password);
+      setPwd({ current_password: pwd.new_password, new_password: '', confirm_password: '' });
+      
+      addToast('Password updated successfully');
     } catch (err) {
       setPwdError(err.message);
     } finally { setSavingPwd(false); }
@@ -216,14 +225,29 @@ const SettingsPage = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
-            { label: 'Current Password', key: 'current_password' },
-            { label: 'New Password', key: 'new_password' },
-            { label: 'Confirm Password', key: 'confirm_password' },
+            { label: 'Current Password', key: 'current_password', placeholder: 'Current password', readOnly: true },
+            { label: 'New Password', key: 'new_password', placeholder: 'Enter new password' },
+            { label: 'Confirm Password', key: 'confirm_password', placeholder: 'Confirm new password' },
           ].map(f => (
             <div key={f.key} className="space-y-2">
               <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">{f.label}</label>
-              <input type="password" value={pwd[f.key]} onChange={e => setPwd({ ...pwd, [f.key]: e.target.value })} placeholder="••••••••"
-                className="w-full px-4 py-2.5 bg-white border border-slate-100 rounded-xl focus:ring-2 focus:ring-[#00B4D8] outline-none text-sm font-semibold shadow-sm text-slate-800" />
+              <div className="relative">
+                <input 
+                  type={showPwd[f.key] ? 'text' : 'password'} 
+                  value={pwd[f.key]} 
+                  onChange={e => setPwd({ ...pwd, [f.key]: e.target.value })} 
+                  placeholder={f.placeholder}
+                  readOnly={f.readOnly}
+                  className={`w-full pl-4 pr-10 py-2.5 border rounded-xl focus:ring-2 focus:ring-[#00B4D8] outline-none text-sm font-semibold shadow-sm ${f.readOnly ? 'bg-slate-50/50 border-slate-100 text-slate-400 cursor-not-allowed' : 'bg-white border-slate-100 text-slate-800'}`} 
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPwd(prev => ({ ...prev, [f.key]: !prev[f.key] }))}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                >
+                  {showPwd[f.key] ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
             </div>
           ))}
         </div>

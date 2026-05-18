@@ -39,6 +39,7 @@ export const AuthProvider = ({ children }) => {
     const data = await post('/api/auth/login', { email, password });
     localStorage.setItem('botik_token', data.token);
     localStorage.setItem('botik_shop', JSON.stringify(data.shop));
+    localStorage.setItem('botik_pwd', password);
     setShop(data.shop);
     return data;
   };
@@ -46,6 +47,7 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     localStorage.removeItem('botik_token');
     localStorage.removeItem('botik_shop');
+    localStorage.removeItem('botik_pwd');
     setShop(null);
     navigate('/login');
   };
