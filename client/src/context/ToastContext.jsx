@@ -33,7 +33,7 @@ export const ToastProvider = ({ children }) => {
             style={{ animation: 'slideUp 0.3s ease' }}
           >
             <span className={`w-2 h-2 rounded-full shrink-0 ${toast.type === 'success' ? 'bg-emerald-500' : 'bg-rose-500'}`} />
-            {message}
+            {toast.message}
           </div>
         ))}
       </div>

@@ -6,7 +6,7 @@ const Inventory = () => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState('');
-  const [form, setForm] = useState({ name: '', size: '', price: '', stock: {}, image: null, imageFile: null });
+  const [form, setForm] = useState({ name: '', product_id: '', size: '', price: '', stock: {}, image: null, imageFile: null });
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState(null); // id confirming delete
@@ -44,12 +44,13 @@ const Inventory = () => {
     try {
       const created = await post('/api/inventory/items', {
         name: form.name.trim(),
+        product_id: form.product_id.trim() || null,
         price: Number(form.price) || 0,
         image_url: form.imageFile ? form.imageFile.name : null,
         sizes,
       });
       setItems(prev => [created, ...prev]);
-      setForm({ name: '', size: '', price: '', stock: {}, image: null, imageFile: null });
+      setForm({ name: '', product_id: '', size: '', price: '', stock: {}, image: null, imageFile: null });
     } catch (err) {
       setFormError(err.message);
     } finally {
@@ -132,6 +133,11 @@ const Inventory = () => {
                 className="w-full px-4 py-2.5 bg-white border border-slate-100 rounded-xl focus:ring-2 focus:ring-[#00B4D8] outline-none text-sm font-medium shadow-sm" />
             </div>
             <div className="flex-1 space-y-2">
+              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Product ID <span className="text-slate-400 font-normal">(Optional)</span></label>
+              <input type="text" placeholder="e.g. P-101" value={form.product_id} onChange={e => setForm({...form, product_id: e.target.value})}
+                className="w-full px-4 py-2.5 bg-white border border-slate-100 rounded-xl focus:ring-2 focus:ring-[#00B4D8] outline-none text-sm font-medium shadow-sm" />
+            </div>
+            <div className="flex-1 space-y-2">
               <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Sizes</label>
               <input type="text" placeholder="e.g. S, M, L" value={form.size} onChange={e => setForm({...form, size: e.target.value})}
                 className="w-full px-4 py-2.5 bg-white border border-slate-100 rounded-xl focus:ring-2 focus:ring-[#00B4D8] outline-none text-sm font-medium shadow-sm" />
@@ -208,8 +214,13 @@ const Inventory = () => {
                   </div>
 
                   <div className="flex flex-col gap-3 flex-1">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 flex-wrap">
                       <h4 className="font-bold text-slate-900 text-xl leading-tight">{item.name}</h4>
+                      {item.product_id && (
+                        <span className="px-2.5 py-1 rounded-lg bg-[#00b4d8]/8 text-[#0096b4] text-[11px] font-bold tracking-widest border border-[#00b4d8]/15 font-mono">
+                          {item.product_id}
+                        </span>
+                      )}
                       <div className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border ${
                         totalStock === 0 ? 'bg-rose-50 text-rose-600 border-rose-100' :
                         totalStock <= 5 ? 'bg-amber-50 text-amber-600 border-amber-100' :

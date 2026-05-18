@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS items (
     id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     shop_id     UUID NOT NULL REFERENCES shops(id) ON DELETE CASCADE,
     name        TEXT NOT NULL,
+    product_id  TEXT,
     price       NUMERIC NOT NULL,
     image_url   TEXT,
     created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP

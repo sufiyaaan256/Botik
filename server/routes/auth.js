@@ -21,9 +21,6 @@ router.post('/login', async (req, res) => {
             .eq('email', email)
             .single();
 
-        console.log('[LOGIN] email:', email);
-        console.log('[LOGIN] supabase error:', error?.message || null);
-        console.log('[LOGIN] shop found:', !!shop);
 
         if (error || !shop) {
             return res.status(401).json({ error: 'Invalid email or password' });
@@ -31,7 +28,6 @@ router.post('/login', async (req, res) => {
 
         // Compare password with stored hash
         const isMatch = await bcrypt.compare(password, shop.password_hash);
-        console.log('[LOGIN] password match:', isMatch);
         if (!isMatch) {
             return res.status(401).json({ error: 'Invalid email or password' });
         }

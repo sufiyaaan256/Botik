@@ -40,7 +40,7 @@ router.get('/items', async (req, res) => {
 router.post('/items', async (req, res) => {
     try {
         const { shop_id } = req.shop;
-        const { name, price, image_url, sizes } = req.body;
+        const { name, price, image_url, sizes, product_id } = req.body;
 
         if (!name || !price) {
             return res.status(400).json({ error: 'name and price are required' });
@@ -49,7 +49,7 @@ router.post('/items', async (req, res) => {
         // Insert item
         const { data: item, error: itemError } = await supabase
             .from('items')
-            .insert({ shop_id, name, price, image_url: image_url || null })
+            .insert({ shop_id, name, price, image_url: image_url || null, product_id: product_id || null })
             .select()
             .single();
 
