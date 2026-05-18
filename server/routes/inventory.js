@@ -8,6 +8,83 @@ const router = express.Router();
 router.use(verifyToken);
 
 // ─────────────────────────────────────────
+// POST /api/inventory/upload
+// Upload base64 compressed images to Supabase Storage
+// ─────────────────────────────────────────
+router.post('/upload', async (req, res) => {
+    try {
+        const { images } = req.body;
+        if (!images || !Array.isArray(images) || images.length === 0) {
+            return res.status(400).json({ error: 'No images provided' });
+        }
+
+        const urls = [];
+        const shopId = req.shop.shop_id;
+
+        for (let i = 0; i < images.length; i++) {
+            const base64Str = images[i];
+            
+            // Validate and parse base64
+            const matches = base64Str.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
+            if (!matches || matches.length !== 3) {
+                return res.status(400).json({ error: `Invalid image format for image index ${i}` });
+            }
+
+            const contentType = matches[1];
+            const buffer = Buffer.from(matches[2], 'base64');
+            
+            // Unique filepath: shops/shop_id/timestamp-index.ext
+            const ext = contentType.split('/')[1] || 'jpg';
+            const filename = `shops/${shopId}/${Date.now()}-${i}.${ext}`;
+
+            // Upload directly to Supabase Storage
+            let { data, error } = await supabase.storage
+                .from('products')
+                .upload(filename, buffer, {
+                    contentType,
+                    upsert: true
+                });
+
+            if (error) {
+                // If bucket is not found or not created, auto-create it
+                if (error.message.includes('bucket') || error.message.includes('not found')) {
+                    const { error: createBucketError } = await supabase.storage.createBucket('products', { 
+                        public: true,
+                        allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp']
+                    });
+                    
+                    if (createBucketError) throw createBucketError;
+                    
+                    // Retry upload
+                    const { data: retryData, error: retryError } = await supabase.storage
+                        .from('products')
+                        .upload(filename, buffer, {
+                            contentType,
+                            upsert: true
+                        });
+                        
+                    if (retryError) throw retryError;
+                } else {
+                    throw error;
+                }
+            }
+
+            // Fetch public URL
+            const { data: publicUrlData } = supabase.storage
+                .from('products')
+                .getPublicUrl(filename);
+
+            urls.push(publicUrlData.publicUrl);
+        }
+
+        res.json({ urls });
+    } catch (err) {
+        console.error('POST /upload error:', err.message);
+        res.status(500).json({ error: 'Failed to upload product images' });
+    }
+});
+
+// ─────────────────────────────────────────
 // GET /api/inventory/items
 // Get all items for authenticated shop with sizes
 // ─────────────────────────────────────────

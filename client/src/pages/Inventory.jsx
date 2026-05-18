@@ -2,11 +2,79 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Search, Package, Minus, Trash2, Filter, ImagePlus, Loader2, AlertCircle, X, ChevronDown } from 'lucide-react';
 import { get, post, patch, del } from '../lib/api';
 
+// ─────────────────────────────────────────
+// StackedImageDeck Component
+// Renders multiple images stacked in 3D deck space with tap-to-cycle
+// ─────────────────────────────────────────
+const StackedImageDeck = ({ images, name, isPreview = false }) => {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    // Reset index if image list changes (e.g. during uploads or removals)
+    setIndex(0);
+  }, [images?.length]);
+
+  if (!images || images.length === 0) {
+    return (
+      <span className="font-extrabold text-[#00b4d8] text-2xl bg-white w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm border border-slate-100">
+        {name.charAt(0).toUpperCase()}
+      </span>
+    );
+  }
+
+  const cycleImage = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIndex((prev) => (prev + 1) % images.length);
+  };
+
+  const deckSize = isPreview ? 'w-full h-full' : 'w-24 h-24';
+
+  return (
+    <div 
+      onClick={cycleImage}
+      className={`relative ${deckSize} cursor-pointer select-none shrink-0`}
+    >
+      {images.map((img, idx) => {
+        const offset = (idx - index + images.length) % images.length;
+        if (offset > 2) return null; // Display max of 3 stack layers
+
+        const scale = 1 - offset * 0.08;
+        const translate = offset * 6; // Stack offset down
+        const zIndex = 10 - offset;
+        const opacity = 1 - offset * 0.25;
+
+        return (
+          <img
+            key={img}
+            src={img}
+            alt={`${name} ${idx + 1}`}
+            style={{
+              transform: `translateY(${translate}px) scale(${scale})`,
+              zIndex: zIndex,
+              opacity: opacity,
+              transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+            }}
+            className="absolute inset-0 w-full h-full object-cover rounded-2xl border border-slate-100/60 shadow-md"
+          />
+        );
+      })}
+
+      {/* Slide Index / Total Badge */}
+      {images.length > 1 && (
+        <span className="absolute top-2.5 right-2.5 bg-black/75 backdrop-blur-md text-white text-[9px] font-black px-1.5 py-0.5 rounded-full z-20 pointer-events-none tracking-wider shadow-sm">
+          {index + 1}/{images.length}
+        </span>
+      )}
+    </div>
+  );
+};
+
 const Inventory = () => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState('');
-  const [form, setForm] = useState({ name: '', product_id: '', size: '', price: '', stock: {}, image: null, imageFile: null });
+  const [form, setForm] = useState({ name: '', product_id: '', size: '', price: '', stock: {}, images: [] });
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState(null); // id confirming delete
@@ -30,9 +98,68 @@ const Inventory = () => {
     }
   };
 
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (file) setForm({ ...form, image: URL.createObjectURL(file), imageFile: file });
+  // Client-side image compressor for superfast mobile uploads
+  const compressImage = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = (event) => {
+        const img = new Image();
+        img.src = event.target.result;
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
+          
+          // Max bounding dimension
+          const MAX_SIZE = 1200;
+          if (width > height) {
+            if (width > MAX_SIZE) {
+              height *= MAX_SIZE / width;
+              width = MAX_SIZE;
+            }
+          } else {
+            if (height > MAX_SIZE) {
+              width *= MAX_SIZE / height;
+              height = MAX_SIZE;
+            }
+          }
+          
+          canvas.width = width;
+          canvas.height = height;
+          
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          
+          // Export at 70% quality for optimal visual-size ratio
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+          resolve(dataUrl);
+        };
+        img.onerror = () => reject(new Error('Invalid image file'));
+      };
+      reader.onerror = () => reject(new Error('Failed to read file'));
+    });
+  };
+
+  const handleImageChange = async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    setSubmitting(true);
+    setFormError('');
+    try {
+      const compressionPromises = files.map(file => compressImage(file));
+      const compressedB64List = await Promise.all(compressionPromises);
+      
+      setForm(prev => ({
+        ...prev,
+        images: [...prev.images, ...compressedB64List].slice(0, 10) // Allow max 10 images
+      }));
+    } catch (err) {
+      setFormError('Failed to process one or more images. Please verify your files.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const addItem = async (e) => {
@@ -45,17 +172,29 @@ const Inventory = () => {
     const sizes = sizesArr.map(sz => ({ size: sz, stock: Number(form.stock[sz]) || 0 }));
     setSubmitting(true);
     try {
+      let finalImageUrl = null;
+
+      // 1. Upload compressed images to Supabase via backend if present
+      if (form.images && form.images.length > 0) {
+        const uploadRes = await post('/api/inventory/upload', { images: form.images });
+        if (uploadRes && uploadRes.urls && uploadRes.urls.length > 0) {
+          finalImageUrl = uploadRes.urls.join(',');
+        }
+      }
+
+      // 2. Create the item record
       const created = await post('/api/inventory/items', {
         name: form.name.trim(),
         product_id: form.product_id.trim() || null,
         price: Number(form.price) || 0,
-        image_url: form.imageFile ? form.imageFile.name : null,
+        image_url: finalImageUrl,
         sizes,
       });
+
       setItems(prev => [created, ...prev]);
-      setForm({ name: '', product_id: '', size: '', price: '', stock: {}, image: null, imageFile: null });
+      setForm({ name: '', product_id: '', size: '', price: '', stock: {}, images: [] });
     } catch (err) {
-      setFormError(err.message);
+      setFormError(err.message || 'Failed to create item');
     } finally {
       setSubmitting(false);
     }
@@ -297,16 +436,56 @@ const Inventory = () => {
         )}
         <form onSubmit={addItem} className="flex flex-col lg:flex-row gap-8 items-start">
           <div className="w-full lg:w-32 shrink-0">
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Image</label>
-            <label className="flex flex-col items-center justify-center w-full h-32 bg-white border-2 border-dashed border-slate-200 rounded-2xl hover:bg-slate-50 hover:border-[#00B4D8] transition-all cursor-pointer overflow-hidden relative group shadow-sm">
-              {form.image ? (
-                <><img src={form.image} alt="Preview" className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"><ImagePlus size={20} className="text-white" /></div></>
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Images ({form.images.length}/10)</label>
+            <div className="relative w-full h-32 flex flex-col items-center justify-center">
+              {form.images.length > 0 ? (
+                <div className="relative w-full h-full rounded-2xl overflow-visible flex items-center justify-center">
+                  <StackedImageDeck images={form.images} name="Preview" isPreview={true} />
+                  
+                  {/* Add more images button */}
+                  <label className="absolute -bottom-2 -right-2 w-8 h-8 bg-[#00b4d8] hover:bg-[#0096b4] text-white rounded-full flex items-center justify-center shadow-md cursor-pointer transition-all hover:scale-105 z-30">
+                    <Plus size={16} />
+                    <input type="file" accept="image/*" multiple className="hidden" onChange={handleImageChange} />
+                  </label>
+
+                  {/* Reset all images */}
+                  <button
+                    type="button"
+                    onClick={() => setForm(prev => ({ ...prev, images: [] }))}
+                    className="absolute -top-2 -left-2 w-7 h-7 bg-rose-500 hover:bg-rose-600 text-white rounded-full flex items-center justify-center shadow-md transition-all hover:scale-105 z-30"
+                    title="Clear all images"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
               ) : (
-                <div className="flex flex-col items-center text-slate-400"><ImagePlus size={24} className="mb-2" /><span className="text-[10px] font-bold uppercase tracking-wider">Upload</span></div>
+                <label className="flex flex-col items-center justify-center w-full h-full bg-white border-2 border-dashed border-slate-200 rounded-2xl hover:bg-slate-50 hover:border-[#00B4D8] transition-all cursor-pointer overflow-hidden relative group shadow-sm">
+                  <div className="flex flex-col items-center text-slate-400">
+                    <ImagePlus size={24} className="mb-2" />
+                    <span className="text-[10px] font-bold uppercase tracking-wider">Upload</span>
+                  </div>
+                  <input type="file" accept="image/*" multiple className="hidden" onChange={handleImageChange} />
+                </label>
               )}
-              <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
-            </label>
+            </div>
+
+            {/* Interactive Thumbnail tray */}
+            {form.images.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mt-4 max-h-24 overflow-y-auto justify-center bg-slate-50/50 p-1.5 rounded-xl border border-slate-100/50">
+                {form.images.map((img, idx) => (
+                  <div key={idx} className="relative w-8 h-8 rounded-lg border border-slate-200 overflow-hidden shadow-sm shrink-0 group">
+                    <img src={img} className="w-full h-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => setForm(prev => ({ ...prev, images: prev.images.filter((_, i) => i !== idx) }))}
+                      className="absolute inset-0 bg-rose-600/80 text-white opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"
+                    >
+                      <X size={12} className="stroke-[3px]" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="flex-1 flex flex-col gap-6 w-full">
@@ -393,14 +572,11 @@ const Inventory = () => {
             return (
               <div key={item.id} className="bg-white/80 backdrop-blur-2xl p-6 rounded-3xl border-2 border-white shadow-[0_8px_30px_rgba(0,180,216,0.08)] flex justify-between items-start gap-6 hover:shadow-[0_12px_40px_rgba(0,180,216,0.12)] transition-all">
                 <div className="flex flex-col sm:flex-row gap-6 w-full">
-                  <div className="w-24 h-24 shrink-0 bg-gradient-to-br from-slate-50 to-slate-100/50 border border-slate-100 rounded-2xl overflow-hidden shadow-sm flex items-center justify-center">
-                    {item.image_url ? (
-                      <img src={item.image_url} alt={item.name} className="w-full h-full object-cover" />
-                    ) : (
-                      <span className="font-extrabold text-[#00b4d8] text-2xl bg-white w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm border border-slate-100">
-                        {item.name.charAt(0).toUpperCase()}
-                      </span>
-                    )}
+                  <div className="w-24 h-24 shrink-0 bg-gradient-to-br from-slate-50 to-slate-100/50 border border-slate-100 rounded-2xl overflow-visible shadow-sm flex items-center justify-center">
+                    <StackedImageDeck 
+                      images={item.image_url ? item.image_url.split(',') : []} 
+                      name={item.name} 
+                    />
                   </div>
 
                   <div className="flex flex-col gap-3 flex-1">

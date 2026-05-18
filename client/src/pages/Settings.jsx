@@ -88,7 +88,7 @@ const SettingsPage = () => {
   };
 
   const handleCopyLink = () => {
-    const link = `wa.me/${profile.whatsapp_number}?text=BOTIK%23${shop?.shop_name?.toLowerCase().replace(/\s/g,'')}`;
+    const link = `wa.me/${profile.whatsapp_number}?text=BOTIK%23${shop?.shop_name?.toLowerCase().replace(/\s/g, '')}`;
     navigator.clipboard.writeText(link);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -130,7 +130,7 @@ const SettingsPage = () => {
         </div>
 
         {loadingProfile ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">{[1,2,3,4].map(i=><div key={i} className="h-12 bg-slate-100 animate-pulse rounded-xl"/>)}</div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">{[1, 2, 3, 4].map(i => <div key={i} className="h-12 bg-slate-100 animate-pulse rounded-xl" />)}</div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[
@@ -140,7 +140,7 @@ const SettingsPage = () => {
             ].map(f => (
               <div key={f.key} className="space-y-2">
                 <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">{f.label}</label>
-                <input type="text" value={profile[f.key]} onChange={e => setProfile({...profile, [f.key]: e.target.value})}
+                <input type="text" value={profile[f.key]} onChange={e => setProfile({ ...profile, [f.key]: e.target.value })}
                   className="w-full px-4 py-2.5 bg-white border border-slate-100 rounded-xl focus:ring-2 focus:ring-[#00B4D8] outline-none text-sm font-semibold shadow-sm text-slate-800" />
               </div>
             ))}
@@ -169,7 +169,7 @@ const SettingsPage = () => {
         <div className="space-y-6">
           <div className="space-y-2">
             <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Custom Greeting Message</label>
-            <textarea rows={3} value={bot.greeting_message} onChange={e => setBot({...bot, greeting_message: e.target.value})}
+            <textarea rows={3} value={bot.greeting_message} onChange={e => setBot({ ...bot, greeting_message: e.target.value })}
               className="w-full px-4 py-3 bg-white border border-slate-100 rounded-xl focus:ring-2 focus:ring-[#00B4D8] outline-none text-sm font-semibold shadow-sm text-slate-800 resize-none leading-relaxed" />
           </div>
 
@@ -179,19 +179,19 @@ const SettingsPage = () => {
               { label: 'Notify me when stock hits zero', desc: "You'll get a WhatsApp message when any item sells out", key: 'notify_on_zero_stock' },
               { label: 'Suggest alternatives when sold out', desc: 'Bot recommends similar in-stock items if the asked item is unavailable', key: 'suggest_alternatives' },
             ].map((t, i, arr) => (
-              <div key={t.key} className={`flex items-center justify-between py-2 ${i < arr.length-1 ? 'border-b border-slate-50' : ''}`}>
+              <div key={t.key} className={`flex items-center justify-between py-2 ${i < arr.length - 1 ? 'border-b border-slate-50' : ''}`}>
                 <div className="space-y-0.5">
                   <h4 className="text-sm font-bold text-slate-800">{t.label}</h4>
                   <p className="text-xs text-slate-400 font-medium">{t.desc}</p>
                 </div>
-                <Toggle value={bot[t.key]} onChange={v => setBot({...bot, [t.key]: v})} />
+                <Toggle value={bot[t.key]} onChange={v => setBot({ ...bot, [t.key]: v })} />
               </div>
             ))}
           </div>
 
           <div className="bg-[#00b4d8]/5 border border-[#00b4d8]/20 p-4 rounded-2xl flex items-center justify-between gap-4 shadow-sm">
             <div className="font-mono text-xs text-[#008ba8] break-all leading-relaxed select-all">
-              wa.me/{profile.whatsapp_number}?text=BOTIK%23{shop?.shop_name?.toLowerCase().replace(/\s/g,'')}
+              wa.me/{profile.whatsapp_number}?text=BOTIK%23{shop?.shop_name?.toLowerCase().replace(/\s/g, '')}
             </div>
             <button onClick={handleCopyLink}
               className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 transition-all ${copied ? 'bg-emerald-500 text-white shadow-md' : 'bg-white border border-slate-100 text-[#00b4d8] hover:bg-[#00b4d8]/5 shadow-sm'}`}>
@@ -222,7 +222,7 @@ const SettingsPage = () => {
           ].map(f => (
             <div key={f.key} className="space-y-2">
               <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">{f.label}</label>
-              <input type="password" value={pwd[f.key]} onChange={e => setPwd({...pwd, [f.key]: e.target.value})} placeholder="••••••••"
+              <input type="password" value={pwd[f.key]} onChange={e => setPwd({ ...pwd, [f.key]: e.target.value })} placeholder="••••••••"
                 className="w-full px-4 py-2.5 bg-white border border-slate-100 rounded-xl focus:ring-2 focus:ring-[#00B4D8] outline-none text-sm font-semibold shadow-sm text-slate-800" />
             </div>
           ))}
@@ -253,7 +253,7 @@ const SettingsPage = () => {
               <h4 className="text-sm font-bold text-slate-800">Close account</h4>
               <p className="text-xs text-slate-400 font-medium">Reach out to Botik to permanently delete your shop and data.</p>
             </div>
-            <a href="https://wa.me/+919876543210?text=I%20want%20to%20close%20my%20Botik%20account" target="_blank" rel="noopener noreferrer"
+            <a href="https://wa.me/+918547261758?text=I%20want%20to%20close%20my%20Botik%20account" target="_blank" rel="noopener noreferrer"
               className="bg-white border border-slate-100 text-slate-600 hover:bg-slate-50 px-5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm">
               <MessageCircle size={14} />Contact Botik
             </a>
