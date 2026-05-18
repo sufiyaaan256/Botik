@@ -68,8 +68,8 @@ const LandingPage = () => {
 
       {/* Navigation Header */}
       <header className={`fixed top-0 left-0 right-0 z-50 backdrop-blur-xl border-b transition-all duration-300 ${isDarkHeader
-          ? 'bg-[#0f172a]/60 border-slate-800 shadow-[0_2px_20px_rgba(0,0,0,0.15)]'
-          : 'bg-[#f0fcfd]/40 border-white/30 shadow-[0_2px_20px_rgba(0,180,216,0.02)]'
+        ? 'bg-[#0f172a]/60 border-slate-800 shadow-[0_2px_20px_rgba(0,0,0,0.15)]'
+        : 'bg-[#f0fcfd]/40 border-white/30 shadow-[0_2px_20px_rgba(0,180,216,0.02)]'
         }`}>
         <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
           <a href="#top" className="flex items-center gap-1.5 -ml-2 active:scale-95 transition-transform">
@@ -105,8 +105,8 @@ const LandingPage = () => {
           <Link
             to="/login"
             className={`px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm active:scale-95 transition-all duration-300 ${isDarkHeader
-                ? 'text-white bg-white/10 border border-white/20 hover:bg-white hover:text-[#0f172a]'
-                : 'text-slate-700 bg-white/70 backdrop-blur-sm border border-white/40 hover:border-slate-200 hover:bg-white'
+              ? 'text-white bg-white/10 border border-white/20 hover:bg-white hover:text-[#0f172a]'
+              : 'text-slate-700 bg-white/70 backdrop-blur-sm border border-white/40 hover:border-slate-200 hover:bg-white'
               }`}
           >
             Login
@@ -575,7 +575,7 @@ const LandingPage = () => {
               &copy; {new Date().getFullYear()} Botik. All rights reserved.
             </div>
             <div>
-              Designed & Developed by <a href="https://sufiyansalaam.com" target="_blank" rel="noopener noreferrer" className="text-[#00b4d8] hover:underline font-bold">Sufiyan Salaam</a>
+              Designed & Developed by <a href="https://sufiyansalaam.com" target="_blank" rel="noopener noreferrer" className="text-[#00b4d8] hover:underline font-bold">Sufiyan Salam</a>
             </div>
           </div>
         </footer>
