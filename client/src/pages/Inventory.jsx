@@ -133,7 +133,7 @@ const Inventory = () => {
                 className="w-full px-4 py-2.5 bg-white border border-slate-100 rounded-xl focus:ring-2 focus:ring-[#00B4D8] outline-none text-sm font-medium shadow-sm" />
             </div>
             <div className="flex-1 space-y-2">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Product ID <span className="text-slate-400 font-normal">(Optional)</span></label>
+              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Product ID</label>
               <input type="text" placeholder="e.g. P-101" value={form.product_id} onChange={e => setForm({...form, product_id: e.target.value})}
                 className="w-full px-4 py-2.5 bg-white border border-slate-100 rounded-xl focus:ring-2 focus:ring-[#00B4D8] outline-none text-sm font-medium shadow-sm" />
             </div>
