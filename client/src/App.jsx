@@ -33,7 +33,7 @@ const DashboardLayout = ({ sidebarOpen, toggleSidebar, setSupportOpen }) => {
         onSupportClick={() => setSupportOpen(true)}
       />
 
-      <div className={`flex-1 transition-all duration-300 ${sidebarOpen ? 'md:ml-72' : 'md:ml-24'}`}>
+      <div className={`flex-1 min-w-0 w-full transition-all duration-300 ${sidebarOpen ? 'md:ml-72' : 'md:ml-24'}`}>
         <div className="max-w-7xl mx-auto pt-20 pb-24 p-4 md:p-8 lg:p-12 mb-20 md:mb-0 md:pt-8 md:pb-8">
           <Outlet />
         </div>

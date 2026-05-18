@@ -132,7 +132,7 @@ const OrdersPage = () => {
       </header>
 
       {/* Analytics Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Total Orders Card */}
         <div className="bg-white/80 backdrop-blur-xl border-2 border-white/60 p-6 rounded-3xl shadow-[0_8px_30px_rgba(0,180,216,0.04)] flex items-center justify-between">
           <div className="space-y-1">
@@ -177,7 +177,7 @@ const OrdersPage = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           
           {/* Status Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto p-1 bg-slate-100/50 rounded-2xl shrink-0">
+          <div className="flex items-center gap-1.5 overflow-x-auto p-1 bg-slate-100/50 rounded-2xl w-full max-w-full">
             {[
               { label: 'All', key: 'all', count: totalCount },
               { label: 'New', key: 'new', count: newCount },
@@ -210,7 +210,7 @@ const OrdersPage = () => {
           </div>
 
           {/* Search Box */}
-          <div className="relative flex-1 max-w-md">
+          <div className="relative w-full md:max-w-md">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
             <input
               type="text"
