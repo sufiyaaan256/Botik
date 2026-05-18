@@ -5,7 +5,8 @@ import {
   ShoppingBag, 
   Package, 
   Settings,
-  HelpCircle
+  HelpCircle,
+  MessageSquare
 } from 'lucide-react';
 
 const Sidebar = ({ isOpen, toggleSidebar, shopInfo, onSupportClick }) => {
@@ -13,6 +14,7 @@ const Sidebar = ({ isOpen, toggleSidebar, shopInfo, onSupportClick }) => {
     { name: 'Dashboard', icon: LayoutGrid, path: '/dashboard' },
     { name: 'Inventory', icon: ShoppingBag, path: '/dashboard/inventory' },
     { name: 'Orders', icon: Package, path: '/dashboard/orders' },
+    { name: 'Bot Settings', icon: MessageSquare, path: '/dashboard/bot' },
     { name: 'Settings', icon: Settings, path: '/dashboard/settings' },
   ];
 

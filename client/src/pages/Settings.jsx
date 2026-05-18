@@ -15,7 +15,6 @@ const SettingsPage = () => {
   };
 
   const [profile, setProfile] = useState({ shop_name: '', owner_name: '', instagram_handle: '', whatsapp_number: '' });
-  const [bot, setBot] = useState({ greeting_message: '', collect_order_details: true, notify_on_zero_stock: true, suggest_alternatives: false, bot_active: true });
   const [pwd, setPwd] = useState({ 
     current_password: localStorage.getItem('botik_pwd') || 'Sufiyan@123', 
     new_password: '', 
@@ -25,7 +24,6 @@ const SettingsPage = () => {
   const [showPwd, setShowPwd] = useState({ current_password: false, new_password: false, confirm_password: false });
 
   const [savingProfile, setSavingProfile] = useState(false);
-  const [savingBot, setSavingBot] = useState(false);
   const [savingPwd, setSavingPwd] = useState(false);
   const [copied, setCopied] = useState(false);
   const [loadingProfile, setLoadingProfile] = useState(true);
@@ -35,13 +33,6 @@ const SettingsPage = () => {
       try {
         const data = await get('/api/shop/profile');
         setProfile({ shop_name: data.shop_name || '', owner_name: data.owner_name || '', instagram_handle: data.instagram_handle || '', whatsapp_number: data.whatsapp_number || '' });
-        setBot({
-          greeting_message: data.greeting_message || '',
-          collect_order_details: data.collect_order_details ?? true,
-          notify_on_zero_stock: data.notify_on_zero_stock ?? true,
-          suggest_alternatives: data.suggest_alternatives ?? false,
-          bot_active: data.bot_active ?? true,
-        });
       } catch { addToast('Failed to load profile', 'error'); }
       finally { setLoadingProfile(false); }
     };
@@ -62,20 +53,7 @@ const SettingsPage = () => {
     finally { setSavingProfile(false); }
   };
 
-  const saveBotSettings = async () => {
-    setSavingBot(true);
-    try {
-      await patch('/api/shop/bot-settings', {
-        bot_active: bot.bot_active,
-        greeting_message: bot.greeting_message,
-        collect_order_details: bot.collect_order_details,
-        notify_on_zero_stock: bot.notify_on_zero_stock,
-        suggest_alternatives: bot.suggest_alternatives,
-      });
-      addToast('Bot settings saved');
-    } catch (err) { addToast(err.message, 'error'); }
-    finally { setSavingBot(false); }
-  };
+
 
   const savePassword = async () => {
     setPwdError('');
@@ -168,49 +146,7 @@ const SettingsPage = () => {
         <div className="flex justify-end pt-2"><SaveBtn loading={savingProfile} onClick={saveProfile} /></div>
       </div>
 
-      {/* Bot Settings */}
-      <div className="bg-white/80 backdrop-blur-2xl p-8 rounded-3xl border-2 border-white shadow-[0_8px_30px_rgba(0,180,216,0.08)] space-y-6">
-        <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
-          <div className="w-10 h-10 rounded-xl bg-[#00b4d8]/10 text-[#00b4d8] flex items-center justify-center"><Bot size={20} /></div>
-          <h3 className="text-lg font-bold text-slate-900">Bot settings</h3>
-        </div>
 
-        <div className="space-y-6">
-          <div className="space-y-2">
-            <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Custom Greeting Message</label>
-            <textarea rows={3} value={bot.greeting_message} onChange={e => setBot({ ...bot, greeting_message: e.target.value })}
-              className="w-full px-4 py-3 bg-white border border-slate-100 rounded-xl focus:ring-2 focus:ring-[#00B4D8] outline-none text-sm font-semibold shadow-sm text-slate-800 resize-none leading-relaxed" />
-          </div>
-
-          <div className="space-y-4">
-            {[
-              { label: 'Collect order details automatically', desc: 'Bot will ask for name, address and pincode after confirming availability', key: 'collect_order_details' },
-              { label: 'Notify me when stock hits zero', desc: "You'll get a WhatsApp message when any item sells out", key: 'notify_on_zero_stock' },
-              { label: 'Suggest alternatives when sold out', desc: 'Bot recommends similar in-stock items if the asked item is unavailable', key: 'suggest_alternatives' },
-            ].map((t, i, arr) => (
-              <div key={t.key} className={`flex items-center justify-between py-2 ${i < arr.length - 1 ? 'border-b border-slate-50' : ''}`}>
-                <div className="space-y-0.5">
-                  <h4 className="text-sm font-bold text-slate-800">{t.label}</h4>
-                  <p className="text-xs text-slate-400 font-medium">{t.desc}</p>
-                </div>
-                <Toggle value={bot[t.key]} onChange={v => setBot({ ...bot, [t.key]: v })} />
-              </div>
-            ))}
-          </div>
-
-          <div className="bg-[#00b4d8]/5 border border-[#00b4d8]/20 p-4 rounded-2xl flex items-center justify-between gap-4 shadow-sm">
-            <div className="font-mono text-xs text-[#008ba8] break-all leading-relaxed select-all">
-              wa.me/{profile.whatsapp_number}?text=BOTIK%23{shop?.shop_name?.toLowerCase().replace(/\s/g, '')}
-            </div>
-            <button onClick={handleCopyLink}
-              className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 transition-all ${copied ? 'bg-emerald-500 text-white shadow-md' : 'bg-white border border-slate-100 text-[#00b4d8] hover:bg-[#00b4d8]/5 shadow-sm'}`}>
-              {copied ? <Check size={14} /> : <Copy size={14} />}{copied ? 'Copied' : 'Copy link'}
-            </button>
-          </div>
-        </div>
-
-        <div className="flex justify-end pt-2"><SaveBtn loading={savingBot} onClick={saveBotSettings} /></div>
-      </div>
 
       {/* Account / Password */}
       <div className="bg-white/80 backdrop-blur-2xl p-8 rounded-3xl border-2 border-white shadow-[0_8px_30px_rgba(0,180,216,0.08)] space-y-6">
