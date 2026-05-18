@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Shirt, CheckCircle2, AlertTriangle, XCircle, MessageSquare, AlertCircle, Activity, ChevronRight, Loader2 } from 'lucide-react';
+import { ShoppingBag, CheckCircle2, AlertTriangle, XCircle, MessageSquare, AlertCircle, Activity, ChevronRight, Loader2 } from 'lucide-react';
 import { get, patch } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
@@ -96,7 +96,7 @@ const Dashboard = () => {
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <StatCard icon={Shirt} label="Total items" value={totalItems} sub="across all sizes" subColor="text-slate-400" />
+        <StatCard icon={ShoppingBag} label="Total items" value={totalItems} sub="across all sizes" subColor="text-slate-400" />
         <StatCard icon={CheckCircle2} label="In stock" value={inStock} sub="ready to ship" subColor="text-[#10b981]" />
         <StatCard icon={AlertTriangle} label="Low stock" value={lowStock} sub="5 or fewer left" subColor="text-amber-500" />
         <StatCard icon={XCircle} label="Sold out" value={soldOut} sub="update or remove" subColor="text-rose-500" />

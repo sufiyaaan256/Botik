@@ -2,7 +2,7 @@ import React from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import { 
   LayoutGrid, 
-  Shirt, 
+  ShoppingBag, 
   Package, 
   Settings,
   HelpCircle
@@ -11,8 +11,8 @@ import {
 const Sidebar = ({ isOpen, toggleSidebar, shopInfo, onSupportClick }) => {
   const navItems = [
     { name: 'Dashboard', icon: LayoutGrid, path: '/dashboard' },
-    { name: 'Inventory', icon: Shirt, path: '/dashboard/inventory' },
-    { name: 'Orders', icon: Package, path: '/dashboard/orders', disabled: true, tag: 'soon' },
+    { name: 'Inventory', icon: ShoppingBag, path: '/dashboard/inventory' },
+    { name: 'Orders', icon: Package, path: '/dashboard/orders' },
     { name: 'Settings', icon: Settings, path: '/dashboard/settings' },
   ];
 

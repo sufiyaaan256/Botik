@@ -8,6 +8,7 @@ import Dashboard from './pages/Dashboard';
 import Inventory from './pages/Inventory';
 import Bot from './pages/Bot';
 import SettingsPage from './pages/Settings';
+import Orders from './pages/Orders';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import SupportModal from './components/SupportModal';
@@ -72,14 +73,7 @@ function App() {
               <Route path="inventory" element={<Inventory />} />
               <Route path="bot" element={<Bot />} />
               <Route path="settings" element={<SettingsPage />} />
-              <Route
-                path="orders"
-                element={
-                  <div className="py-20 text-center text-slate-400 font-bold uppercase tracking-widest italic font-serif text-2xl">
-                    Orders Coming Soon
-                  </div>
-                }
-              />
+              <Route path="orders" element={<Orders />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />
